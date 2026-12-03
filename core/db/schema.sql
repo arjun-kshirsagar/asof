@@ -1,0 +1,42 @@
+-- Point-in-time fundamentals store.
+-- One row per (fact, filing): the same period appears again in later filings as a
+-- comparative or restatement, and we keep every version with the date it became public.
+
+CREATE TABLE IF NOT EXISTS companies (
+    cik         integer PRIMARY KEY,
+    ticker      text NOT NULL,
+    name        text
+);
+CREATE INDEX IF NOT EXISTS companies_ticker_idx ON companies (ticker);
+
+CREATE TABLE IF NOT EXISTS facts (
+    cik           integer NOT NULL REFERENCES companies (cik),
+    taxonomy      text    NOT NULL,          -- us-gaap, dei, ...
+    concept       text    NOT NULL,          -- e.g. Revenues
+    unit          text    NOT NULL,          -- USD, shares, USD/shares
+    period_start  date,                      -- NULL for instant facts (balance sheet)
+    period_end    date    NOT NULL,
+    value         numeric NOT NULL,
+    accn          text    NOT NULL,          -- accession number of the filing
+    form          text    NOT NULL,          -- 10-Q, 10-K, 10-K/A, ...
+    fy            integer,
+    fp            text,
+    filed         date    NOT NULL,          -- when this value became public
+    frame         text,
+    duration_days integer GENERATED ALWAYS AS (period_end - period_start) STORED,
+    CONSTRAINT facts_natural_key UNIQUE NULLS NOT DISTINCT
+        (cik, taxonomy, concept, unit, period_start, period_end, accn)
+);
+
+-- The as-of rule: "latest value filed before date D". Every query goes through this index.
+CREATE INDEX IF NOT EXISTS facts_asof_idx ON facts (cik, concept, filed);
+CREATE INDEX IF NOT EXISTS facts_period_idx ON facts (cik, concept, period_end);
+
+CREATE TABLE IF NOT EXISTS ingest_log (
+    id          bigserial PRIMARY KEY,
+    cik         integer NOT NULL,
+    source      text    NOT NULL,
+    fetched_at  timestamptz NOT NULL DEFAULT now(),
+    n_rows      integer NOT NULL,
+    n_new       integer NOT NULL
+);

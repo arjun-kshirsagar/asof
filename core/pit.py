@@ -1,0 +1,116 @@
+"""The as-of query. This module is the whole defence against lookahead.
+
+Two modes over the same table:
+
+PIT    A value is visible at date D only if its filing date is strictly before D.
+       EDGAR gives a filing *date* with no time, and many filings land after the
+       close, so we only treat a value as usable from the next day.
+       If a period was restated, you see the version that was public at D.
+
+NAIVE  What most backtests do: a period is visible as soon as it ends, using the
+       latest (restated) value in today's database. Both leaks at once:
+       ~40 days of reporting lag and knowledge of later restatements.
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass
+from datetime import date
+from decimal import Decimal
+from enum import StrEnum
+from typing import Sequence
+
+import asyncpg
+
+
+class Mode(StrEnum):
+    PIT = "pit"
+    NAIVE = "naive"
+
+
+class Duration(StrEnum):
+    QUARTER = "Q"
+    ANNUAL = "FY"
+    INSTANT = "instant"
+    ANY = "any"
+
+
+_DURATION_SQL = {
+    Duration.QUARTER: "duration_days BETWEEN 80 AND 100",
+    Duration.ANNUAL: "duration_days BETWEEN 350 AND 380",
+    Duration.INSTANT: "period_start IS NULL",
+    Duration.ANY: "TRUE",
+}
+
+_VISIBLE_SQL = {
+    Mode.PIT: "filed < $3",
+    Mode.NAIVE: "period_end < $3",
+}
+
+
+@dataclass(frozen=True, slots=True)
+class Fact:
+    concept: str
+    period_start: date | None
+    period_end: date
+    value: Decimal
+    filed: date
+    accn: str
+    form: str
+
+
+def _as_list(concepts: str | Sequence[str]) -> list[str]:
+    return [concepts] if isinstance(concepts, str) else list(concepts)
+
+
+def _query(mode: Mode, duration: Duration, *, limit: bool) -> str:
+    # Concepts are a priority list (filers switch tags over time, e.g. Revenues ->
+    # RevenueFromContractWithCustomerExcludingAssessedTax). For each period: prefer
+    # the earliest concept in the list, then the latest filing visible in this mode.
+    return f"""
+        SELECT * FROM (
+            SELECT DISTINCT ON (period_end)
+                   concept, period_start, period_end, value, filed, accn, form
+            FROM facts
+            WHERE cik = $1
+              AND concept = ANY($2::text[])
+              AND {_VISIBLE_SQL[mode]}
+              AND {_DURATION_SQL[duration]}
+              AND ($4::text IS NULL OR unit = $4)
+            ORDER BY period_end DESC, array_position($2::text[], concept), filed DESC
+        ) t
+        ORDER BY period_end DESC
+        {"LIMIT $5" if limit else ""}
+    """
+
+
+async def history(
+    conn: asyncpg.Connection,
+    cik: int,
+    concepts: str | Sequence[str],
+    as_of: date,
+    *,
+    duration: Duration,
+    mode: Mode = Mode.PIT,
+    unit: str | None = "USD",
+    n: int = 8,
+) -> list[Fact]:
+    """The last `n` periods of a concept, each valued as it was known at `as_of`. Newest first."""
+    rows = await conn.fetch(
+        _query(mode, duration, limit=True), cik, _as_list(concepts), as_of, unit, n
+    )
+    return [Fact(**dict(r)) for r in rows]
+
+
+async def latest(
+    conn: asyncpg.Connection,
+    cik: int,
+    concepts: str | Sequence[str],
+    as_of: date,
+    *,
+    duration: Duration,
+    mode: Mode = Mode.PIT,
+    unit: str | None = "USD",
+) -> Fact | None:
+    """The most recent period of a concept visible at `as_of`, or None."""
+    facts = await history(conn, cik, concepts, as_of, duration=duration, mode=mode, unit=unit, n=1)
+    return facts[0] if facts else None

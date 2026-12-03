@@ -1,0 +1,51 @@
+# EXAMPLE ONLY. The thresholds are placeholders showing the format, not
+# recommendations. Replace them with your own thesis before relying on this.
+name: big_tech_ai_capex
+description: >
+  Own GOOGL and META while the core ad business keeps growing and AI capex is not
+  eating all the operating cash flow. Buy only with a 25%+ margin of safety on
+  normalized FCF. Treat them as one bet.
+universe:
+  kind: tickers
+  tickers: [GOOGL, META]
+rebalance: weekly
+entry:
+  - {metric: margin_of_safety, op: ">=", value: 0.25}
+  - {metric: revenue_growth_yoy, op: ">=", value: 0.08}
+exit:
+  - {metric: margin_of_safety, op: "<=", value: -0.20}
+kill_criteria:
+  - id: capex_eats_cfo
+    description: AI capex consuming most of operating cash flow
+    when: {metric: capex_to_cfo, op: ">", value: 0.70, for_quarters: 2}
+    action: review
+  - id: core_growth_stalls
+    description: Revenue growth below 8% for two quarters
+    when: {metric: revenue_growth_yoy, op: "<", value: 0.08, for_quarters: 2}
+    action: review
+  - id: fcf_margin_collapse
+    description: FCF margin below 10%
+    when: {metric: fcf_margin, op: "<", value: 0.10, for_quarters: 2}
+    action: exit
+  - id: search_share_loss
+    description: Filings indicate structural loss of search share
+    when: {topic: core search ad growth, label: broken, within_days: 90}
+    action: review
+fair_value:
+  cash_flow: fcf
+  normalize_years: 3
+  discount_rate: 0.10
+  my_growth: 0.10
+  horizon_years: 10
+  terminal_growth: 0.03
+sizing:
+  max_positions: 2
+  initial_weight: 0.03
+  max_weight_per_name: 0.08
+  max_adds: 2
+  min_days_between_adds: 60
+  clusters:
+    us_big_tech_ads: [GOOGL, META]
+  max_weight_per_cluster: 0.12
+costs:
+  bps_per_side: 5
