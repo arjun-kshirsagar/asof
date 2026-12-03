@@ -1,0 +1,7 @@
+# Manual ticker->CIK decisions the resolver can't make on its own.
+# One row per index-membership interval (ticker + start_date as in index_membership).
+# Blank cik = no SEC filings exist for the interval; the row records why.
+ticker,start_date,cik,note
+FRC,2019-01-02,,First Republic Bank had no holding company and filed its periodic reports with the FDIC (Exchange Act s.12(i)) not the SEC. No EDGAR fundamentals.
+SBNY,2021-12-20,,Signature Bank had no holding company and filed its periodic reports with the FDIC (Exchange Act s.12(i)) not the SEC. No EDGAR fundamentals.
+SMCI,2024-03-18,1375365,Super Micro Computer. Resolver coverage 0.889 because the FY2024 10-K was filed months late (Feb 2025); the CIK is right and the gap in filings is real.

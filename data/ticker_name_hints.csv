@@ -1,0 +1,76 @@
+# Company names for tickers where Wikipedia's change table has no usable name, or where
+# the company was later renamed so the old name no longer finds it. A hint only adds a
+# search term: the resolver still requires the CIK to have filed throughout the interval
+# and its EDGAR name (current or former) to match. Results show method=name_hint.
+ticker,name
+AABA,Yahoo Inc
+ADS,Alliance Data Systems
+ADS,Bread Financial
+BCR,Bard C R
+BK,Bank of New York Mellon
+CA,CA Inc
+CBS,CBS Corp
+CCEP,Coca-Cola Enterprises
+CMCSK,Comcast Corp
+DXC,Computer Sciences Corp
+DXC,DXC Technology
+EQR,Equity Residential
+ESV,Ensco
+ESV,Valaris
+ETFC,E Trade Financial
+GAS,AGL Resources
+GAS,Southern Co Gas
+HBI,Hanesbrands
+HOLX,Hologic
+JNPR,Juniper Networks
+KORS,Michael Kors Holdings
+KORS,Capri Holdings
+MMC,Marsh & McLennan
+MWV,MeadWestvaco
+MYL,Mylan
+PSKY,Paramount Skydance
+PX,Praxair
+SIAL,Sigma Aldrich
+TSS,Total System Services
+VIAC,ViacomCBS
+VIAC,CBS Corp
+WBD,Warner Bros Discovery
+WBD,Discovery Inc
+WIN,Windstream Holdings
+WRK,WestRock
+WYND,Wyndham Worldwide
+WYND,Travel Leisure Co
+XOM,Exxon Mobil Corp
+AVGO,Avago Technologies
+AVGO,Broadcom Ltd
+BHGE,Baker Hughes
+CI,Cigna Corp
+DIS,Walt Disney Co
+FTI,FMC Technologies
+IR,Ingersoll-Rand
+BG,Bunge Ltd
+DD,Du Pont E I De Nemours
+FOX,Twenty-First Century Fox
+FOXA,Twenty-First Century Fox
+AVGO,Broadcom Cayman
+AIV,Apartment Investment and Management
+APA,Apache Corp
+DECK,Deckers Outdoor
+DWDP,DowDuPont
+HON,Honeywell International
+BBT,BB&T Corp
+BBT,Truist Financial
+FCPT,Four Corners Property Trust
+HCP,HCP Inc
+HCP,Healthpeak Properties
+PARA,Paramount Global
+SYMC,Symantec
+TYC,Tyco International
+APTV,Delphi Automotive
+ARNC,Alcoa Inc
+BKNG,Priceline Group
+CAG,ConAgra Foods
+J,Jacobs Engineering Group
+JEF,Leucadia National
+KDP,Dr Pepper Snapple Group
+D,Dominion Resources

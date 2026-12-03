@@ -10,6 +10,8 @@ keyed by (cik, concept, unit, period, accession) and duplicates are ignored.
 from __future__ import annotations
 
 import argparse
+import hashlib
+import json
 import asyncio
 import logging
 import os
@@ -72,7 +74,18 @@ class RateLimiter:
 
 
 class EdgarClient:
-    def __init__(self, user_agent: str, *, rate: float = 8.0, max_retries: int = 5):
+    """Rate-limited SEC client. With `cache_dir`, responses for calls made with
+    cache=True are kept on disk, so re-runs don't refetch (pass refresh=True to bypass)."""
+
+    def __init__(
+        self,
+        user_agent: str,
+        *,
+        rate: float = 8.0,
+        max_retries: int = 5,
+        cache_dir: Path | None = None,
+        refresh: bool = False,
+    ):
         if not user_agent or "@" not in user_agent:
             raise ValueError('SEC_USER_AGENT must look like "Your Name you@example.com"')
         self._http = httpx.AsyncClient(
@@ -82,6 +95,10 @@ class EdgarClient:
         )
         self._limiter = RateLimiter(rate)
         self._max_retries = max_retries
+        self._cache_dir = cache_dir
+        self._refresh = refresh
+        if cache_dir:
+            cache_dir.mkdir(parents=True, exist_ok=True)
 
     async def __aenter__(self) -> "EdgarClient":
         return self
@@ -89,23 +106,41 @@ class EdgarClient:
     async def __aexit__(self, *exc) -> None:
         await self._http.aclose()
 
-    async def get_json(self, url: str) -> Any | None:
+    def _cache_path(self, url: str, params: dict | None) -> Path | None:
+        if not self._cache_dir:
+            return None
+        key = url + "?" + "&".join(f"{k}={v}" for k, v in sorted((params or {}).items()))
+        return self._cache_dir / hashlib.sha256(key.encode()).hexdigest()
+
+    async def get_text(self, url: str, params: dict | None = None, *, cache: bool = False) -> str | None:
         """GET with rate limiting and exponential backoff. Returns None on 404."""
+        path = self._cache_path(url, params) if cache else None
+        if path and path.exists() and not self._refresh:
+            text = path.read_text()
+            return None if text == "\0404" else text
         for attempt in range(self._max_retries):
             await self._limiter.wait()
             try:
-                r = await self._http.get(url)
+                r = await self._http.get(url, params=params)
             except httpx.TransportError as e:
                 log.warning("transport error on %s: %s", url, e)
             else:
                 if r.status_code == 404:
+                    if path:
+                        path.write_text("\0404")
                     return None
                 if r.status_code not in RETRY_STATUS:
                     r.raise_for_status()
-                    return r.json()
+                    if path:
+                        path.write_text(r.text)
+                    return r.text
                 log.warning("HTTP %s on %s", r.status_code, url)
             await asyncio.sleep(2**attempt + random.random())
         raise RuntimeError(f"gave up on {url} after {self._max_retries} attempts")
+
+    async def get_json(self, url: str, params: dict | None = None, *, cache: bool = False) -> Any | None:
+        text = await self.get_text(url, params, cache=cache)
+        return None if text is None else json.loads(text)
 
     async def ticker_map(self) -> dict[str, tuple[int, str]]:
         """TICKER -> (cik, company name)."""
@@ -238,9 +273,9 @@ def main() -> None:
                 tickers.append(line.upper())
     if not tickers:
         p.error("give tickers or --file")
-    ua = os.environ.get("SEC_USER_AGENT", "")
-    if not ua:
-        sys.exit('set SEC_USER_AGENT="Your Name you@example.com" (SEC requires it)')
+    from core.config import sec_user_agent
+
+    ua = sec_user_agent()  # reads .env; exits with a message if missing
 
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     asyncio.run(run(list(dict.fromkeys(tickers)), user_agent=ua, concurrency=args.concurrency))

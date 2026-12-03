@@ -1,0 +1,764 @@
+ticker,membership_start,membership_end,segments,status,method,coverage,name_match,edgar_name,index_names
+A,2000-06-05,,1090872@2000-06-05,ok,wiki_current,1.0,True,"AGILENT TECHNOLOGIES, INC.",Agilent Technologies
+AABA,1999-12-08,2017-06-19,1011006@1999-12-08,ok,name_hint,1.0,True,ALTABA INC.,Yahoo Inc
+AAL,2015-03-23,2024-09-23,6201@2015-03-23,ok,sec_current,1.0,True,American Airlines Group Inc.,American Airlines Group
+AAP,2015-07-09,2023-08-25,1158449@2015-07-09,ok,sec_current,1.0,True,ADVANCE AUTO PARTS INC,Advance Auto Parts
+AAPL,1996-01-02,,320193@1996-01-02,ok,wiki_current,1.0,True,Apple Inc.,Apple Inc.
+ABBV,2013-01-02,,1551152@2013-01-02,ok,wiki_current,1.0,True,AbbVie Inc.,AbbVie
+ABC,2001-08-30,2023-08-30,1140859@2001-08-30,ok,rename_chain,1.0,True,"Cencora, Inc.",Cencora
+ABMD,2018-05-31,2022-12-22,815094@2018-05-31,ok,name_lookup,1.0,True,ABIOMED INC,Abiomed
+ABNB,2023-09-18,,1559720@2023-09-18,ok,wiki_current,1.0,True,"Airbnb, Inc.",Airbnb
+ABT,1996-01-02,,1800@1996-01-02,ok,wiki_current,1.0,True,ABBOTT LABORATORIES,Abbott Laboratories
+ACGL,2022-11-01,,947484@2022-11-01,ok,wiki_current,1.0,True,ARCH CAPITAL GROUP LTD.,Arch Capital Group
+ACN,2011-07-06,,1467373@2011-07-06,ok,wiki_current,1.0,True,Accenture plc,Accenture
+ADBE,1997-05-06,,796343@1997-05-06,ok,wiki_current,1.0,True,ADOBE INC.,Adobe Inc.
+ADI,1999-10-12,,6281@1999-10-12,ok,wiki_current,1.0,True,ANALOG DEVICES INC,Analog Devices
+ADM,1996-01-02,,7084@1996-01-02,ok,wiki_current,1.0,True,Archer-Daniels-Midland Co,Archer Daniels Midland
+ADP,1996-01-02,,8670@1996-01-02,ok,wiki_current,1.0,True,AUTOMATIC DATA PROCESSING INC,Automatic Data Processing
+ADS,2013-12-23,2020-06-22,1101215@2013-12-23,ok,name_hint,1.0,True,"BREAD FINANCIAL HOLDINGS, INC.",Alliance Data Systems; Bread Financial
+ADSK,1996-01-02,,769397@1996-01-02,ok,wiki_current,1.0,True,"Autodesk, Inc.",Autodesk
+ADT,2012-10-02,2016-05-02,1546640@2012-10-02,ok,name_lookup,1.0,True,ADT Corp,ADT
+AEE,1996-01-02,,1002910@1996-01-02,ok,wiki_current,1.0,True,AMEREN CORP,Ameren
+AEP,1996-01-02,,4904@1996-01-02,ok,wiki_current,1.0,True,AMERICAN ELECTRIC POWER CO INC,American Electric Power
+AES,1998-10-02,,874761@1998-10-02,ok,wiki_current,1.0,True,AES CORP,AES Corporation
+AET,1996-01-02,2018-11-29,1122304@1996-01-02,ok,name_lookup,1.0,True,AETNA INC /PA/,Aetna
+AFL,1999-05-28,,4977@1999-05-28,ok,wiki_current,1.0,True,AFLAC INC,Aflac
+AGN,1996-01-02,2020-05-12,1578845@1996-01-02,ok,name_lookup,0.957,True,Allergan plc,Allergan
+AIG,1996-01-02,,5272@1996-01-02,ok,wiki_current,1.0,True,"AMERICAN INTERNATIONAL GROUP, INC.",American International Group
+AIV,2003-03-14,2020-12-21,922864@2003-03-14,ok,sec_current,1.0,True,APARTMENT INVESTMENT & MANAGEMENT CO,Aimco; Apartment Investment and Management
+AIZ,2007-04-10,,1267238@2007-04-10,ok,wiki_current,1.0,True,"ASSURANT, INC.",Assurant
+AJG,2016-05-31,,354190@2016-05-31,ok,wiki_current,1.0,True,Arthur J. Gallagher & Co.,Arthur J. Gallagher & Co.
+AKAM,2007-07-12,,1086222@2007-07-12,ok,wiki_current,1.0,True,AKAMAI TECHNOLOGIES INC,Akamai Technologies
+ALB,2016-07-01,,915913@2016-07-01,ok,wiki_current,1.0,True,ALBEMARLE CORP,Albemarle Corporation
+ALGN,2017-06-19,,1097149@2017-06-19,ok,wiki_current,1.0,True,ALIGN TECHNOLOGY INC,Align Technology
+ALK,2016-05-13,2023-12-18,766421@2016-05-13,ok,sec_current,1.0,True,"ALASKA AIR GROUP, INC.",Alaska Air Group
+ALL,1996-01-02,,899051@1996-01-02,ok,wiki_current,1.0,True,ALLSTATE CORP,Allstate
+ALLE,2013-12-02,,1579241@2013-12-02,ok,wiki_current,1.0,True,Allegion plc,Allegion
+ALTR,2000-04-18,2015-12-28,768251@2000-04-18,ok,name_lookup,1.0,True,ALTERA CORP,Altera
+ALXN,2012-05-25,2021-07-21,899866@2012-05-25,ok,name_lookup,1.0,True,"ALEXION PHARMACEUTICALS, INC.",Alexion Pharmaceuticals
+AMAT,1996-01-02,,6951@1996-01-02,ok,wiki_current,1.0,True,APPLIED MATERIALS INC /DE,Applied Materials
+AMCR,2019-06-07,,1748790@2019-06-07,ok,wiki_current,1.0,True,Amcor plc,Amcor
+AMD,2017-03-20,,2488@2017-03-20,ok,wiki_current,1.0,True,ADVANCED MICRO DEVICES INC,Advanced Micro Devices
+AME,2013-09-23,,1037868@2013-09-23,ok,wiki_current,1.0,True,AMETEK INC/,Ametek
+AMG,2014-07-01,2019-12-23,1004434@2014-07-01,ok,sec_current,1.0,True,"AFFILIATED MANAGERS GROUP, INC.",Affiliated Managers Group
+AMGN,1996-01-02,,318154@1996-01-02,ok,wiki_current,1.0,True,AMGEN INC,Amgen
+AMP,2005-10-03,,820027@2005-10-03,ok,wiki_current,1.0,True,AMERIPRISE FINANCIAL INC,Ameriprise Financial
+AMT,2007-11-19,,1053507@2007-11-19,ok,wiki_current,1.0,True,AMERICAN TOWER CORP /MA/,American Tower
+AMTM,2024-09-30,2024-12-23,2011286@2024-09-30,ok,sec_current,1.0,True,"Amentum Holdings, Inc.",Amentum
+AMZN,2005-11-21,,1018724@2005-11-21,ok,wiki_current,1.0,True,AMAZON COM INC,Amazon
+AN,2003-02-24,2017-08-08,350698@2003-02-24,ok,sec_current,1.0,True,"AUTONATION, INC.",Amoco; AutoNation
+ANDV,2007-09-27,2018-10-01,1507615@2007-09-27,ok,name_lookup,1.0,True,ANDEAVOR LOGISTICS LP,Andeavor
+ANET,2018-08-28,,1596532@2018-08-28,ok,wiki_current,1.0,True,"Arista Networks, Inc.",Arista Networks
+ANSS,2017-06-19,2025-07-18,1013462@2017-06-19,ok,name_lookup,1.0,True,ANSYS INC,Ansys
+ANTM,2002-07-25,2022-06-28,1156039@2002-07-25,ok,rename_chain,1.0,True,"Elevance Health, Inc.",Elevance Health
+AON,1996-04-23,,315293@1996-04-23,ok,wiki_current,1.0,True,Aon plc,Aon plc
+AOS,2017-07-26,,91142@2017-07-26,ok,wiki_current,1.0,True,SMITH A O CORP,A. O. Smith
+APA,1997-07-28,,6769@1997-07-28; 1841666@2024-11-07,ok,segmented,1.0,True,APACHE CORP -> APA Corp,APA Corporation; Apache Corp
+APC,1997-07-28,2019-08-09,773910@1997-07-28,ok,name_lookup,1.0,True,ANADARKO PETROLEUM CORP,Anadarko Petroleum
+APD,1996-01-02,,2969@1996-01-02,ok,wiki_current,1.0,True,"Air Products & Chemicals, Inc.",Air Products
+APH,2008-09-30,,820313@2008-09-30,ok,wiki_current,1.0,True,AMPHENOL CORP /DE/,Amphenol
+APO,2024-12-23,,1858681@2024-12-23,ok,wiki_current,1.0,True,"Apollo Global Management, Inc.",Apollo Global Management
+APP,2025-09-22,,1751008@2025-09-22,ok,wiki_current,1.0,True,AppLovin Corp,AppLovin
+APTV,2012-12-24,,1521332@2012-12-24,ok,wiki_current,1.0,True,Aptiv PLC,Aptiv; Delphi Automotive
+ARE,2017-03-20,,1035443@2017-03-20,ok,wiki_current,1.0,True,"ALEXANDRIA REAL ESTATE EQUITIES, INC.",Alexandria Real Estate Equities
+ARES,2025-12-11,,1176948@2025-12-11,ok,wiki_current,1.0,True,Ares Management Corp,Ares Management
+ARG,2009-09-09,2016-05-23,804212@2009-09-09,ok,name_lookup,1.0,True,AIRGAS INC,Airgas
+ARNC,1996-01-02,2020-04-06,4281@1996-01-02,ok,name_hint,1.0,True,Howmet Aerospace Inc.,Alcoa Inc; Arconic
+ATI,1996-01-02,2015-07-02,1018963@1996-01-02,ok,sec_current,1.0,True,ATI INC,Allegheny Technologies
+ATO,2019-02-15,,731802@2019-02-15,ok,wiki_current,1.0,True,ATMOS ENERGY CORP,Atmos Energy
+ATVI,2015-08-31,2023-10-18,718877@2015-08-31,ok,name_lookup,1.0,True,"Activision Blizzard, Inc.",Activision Blizzard
+AVB,2007-01-10,2026-08-18,915912@2007-01-10,ok,name_lookup,1.0,True,AVALONBAY COMMUNITIES INC,AvalonBay Communities
+AVGO,2014-05-08,,1441634@2014-05-08; 1649345@2015-12-23; 1730168@2018-06-14,ok,segmented,1.0,True,Avago Technologies LTD -> Broadcom Cayman L.P. -> Broadcom Inc.,Avago Technologies; Broadcom; Broadcom Cayman; Broadcom Ltd
+AVP,1996-01-02,2015-03-23,8868@1996-01-02,ok,name_lookup,1.0,True,AVON PRODUCTS INC,Avon Products
+AVY,1996-01-02,,8818@1996-01-02,ok,wiki_current,1.0,True,Avery Dennison Corp,Avery Dennison
+AWK,2016-03-04,,1410636@2016-03-04,ok,wiki_current,1.0,True,"American Water Works Company, Inc.",American Water Works
+AXON,2023-05-04,,1069183@2023-05-04,ok,wiki_current,1.0,True,"AXON ENTERPRISE, INC.",Axon Enterprise
+AXP,1996-01-02,,4962@1996-01-02,ok,wiki_current,1.0,True,AMERICAN EXPRESS CO,American Express
+AYI,2016-05-03,2018-06-18,1144215@2016-05-03,ok,sec_current,1.0,True,ACUITY INC. (DE),Acuity Brands
+AZO,1997-01-02,,866787@1997-01-02,ok,wiki_current,1.0,True,AUTOZONE INC,AutoZone
+BA,1996-01-02,,12927@1996-01-02,ok,wiki_current,1.0,True,BOEING CO,Boeing
+BAC,1996-01-02,,70858@1996-01-02,ok,wiki_current,1.0,True,BANK OF AMERICA CORP /DE/,Bank of America
+BALL,2022-05-10,,9389@2022-05-10,ok,wiki_current,1.0,True,BALL Corp,Ball Corporation
+BAX,1996-01-02,,10456@1996-01-02,ok,wiki_current,1.0,True,BAXTER INTERNATIONAL INC,Baxter International
+BBBY,1999-10-01,2017-07-26,886158@1999-10-01,ok,name_lookup,1.0,True,"20230930-DK-Butterfly-1, Inc.",Bed Bath & Beyond
+BBT,1997-12-04,2019-12-09,92230@1997-12-04,ok,name_hint,1.0,True,TRUIST FINANCIAL CORP,BB&T Corp; Truist Financial
+BBWI,2021-08-03,2024-10-01,701985@2021-08-03,ok,sec_current,1.0,True,"Bath & Body Works, Inc.","Bath & Body Works, Inc."
+BBY,1999-06-30,,764478@1999-06-30,ok,wiki_current,1.0,True,BEST BUY CO INC,Best Buy
+BCR,1996-01-02,2017-12-29,9892@1996-01-02,ok,name_hint,1.0,True,BARD C R INC /NJ/,Bard C R; CR Bard
+BDX,1996-01-02,,10795@1996-01-02,ok,wiki_current,1.0,True,BECTON DICKINSON & CO,Becton Dickinson
+BEN,1998-04-29,,38777@1998-04-29,ok,wiki_current,1.0,True,FRANKLIN TEMPLETON INC,Franklin Resources
+BF.B,1996-01-02,,14693@1996-01-02,ok,wiki_current,1.0,True,BROWN FORMAN CORP,Brown–Forman
+BG,2023-03-15,,1144519@2023-03-15; 1996862@2024-02-22,ok,segmented,1.0,True,BUNGELTD -> Bunge Global SA,Bunge Global; Bunge Ltd
+BHF,2017-08-07,2019-04-02,1685040@2017-08-07,ok,sec_current,1.0,True,"Brighthouse Financial, Inc.",Brighthouse Financial
+BHGE,1996-01-02,2019-10-18,808362@1996-01-02,ok,name_hint,1.0,True,Baker Hughes Holdings LLC,Baker Hughes
+BIIB,2003-11-13,,875045@2003-11-13,ok,wiki_current,1.0,True,BIOGEN INC.,Biogen
+BIO,2020-06-22,2024-09-23,12208@2020-06-22,ok,sec_current,1.0,True,"BIO-RAD LABORATORIES, INC.",Bio-Rad Laboratories
+BK,1996-01-02,2026-05-21,1390777@1996-01-02,ok,name_hint,1.0,True,Bank of New York Mellon Corp,Bank of New York Mellon
+BKNG,2009-11-06,,1075531@2009-11-06,ok,wiki_current,1.0,True,Booking Holdings Inc.,Booking Holdings; Priceline Group
+BKR,2019-10-18,,1701605@2019-10-18,ok,wiki_current,1.0,True,Baker Hughes Co,Baker Hughes
+BLDR,2023-12-18,,1316835@2023-12-18,ok,sec_current,1.0,True,"Builders FirstSource, Inc.",Builders FirstSource
+BLK,2011-04-04,,1364742@2011-04-04; 2012383@2024-11-06,ok,segmented,1.0,True,"BlackRock Finance, Inc. -> BlackRock, Inc.",BlackRock
+BLL,1996-01-02,2022-05-10,9389@1996-01-02,ok,rename_chain,1.0,True,BALL Corp,Ball Corporation
+BMY,1996-01-02,,14272@1996-01-02,ok,wiki_current,1.0,True,BRISTOL MYERS SQUIBB CO,Bristol Myers Squibb
+BR,2018-06-18,,1383312@2018-06-18,ok,wiki_current,1.0,True,"BROADRIDGE FINANCIAL SOLUTIONS, INC.",Broadridge Financial Solutions
+BRCM,2000-07-03,2016-02-01,1054374@2000-07-03,ok,name_lookup,1.0,True,BROADCOM CORP,Broadcom Corporation
+BRK.B,2010-02-16,,1067983@2010-02-16,ok,wiki_current,1.0,True,BERKSHIRE HATHAWAY INC,Berkshire Hathaway
+BRO,2021-09-20,,79282@2021-09-20,ok,wiki_current,1.0,True,"BROWN & BROWN, INC.",Brown & Brown
+BSX,1996-01-02,,885725@1996-01-02,ok,wiki_current,1.0,True,BOSTON SCIENTIFIC CORP,Boston Scientific
+BWA,2011-12-19,2025-03-24,908255@2011-12-19,ok,sec_current,1.0,True,BORGWARNER INC,BorgWarner
+BX,2023-09-18,,1393818@2023-09-18,ok,wiki_current,1.0,True,Blackstone Inc.,Blackstone; Blackstone Inc.
+BXLT,2015-07-01,2016-06-03,1620546@2015-07-01,ok,name_lookup,1.0,True,Baxalta Inc,Baxalta
+BXP,2006-04-03,,1037540@2006-04-03,ok,wiki_current,1.0,True,"BXP, Inc.","BXP, Inc."
+C,1996-01-02,,831001@1996-01-02,ok,wiki_current,1.0,True,CITIGROUP INC,Citigroup
+CA,1996-01-02,2018-11-06,356028@1996-01-02,ok,name_hint,1.0,True,"CA, INC.",CA Inc; CA Technologies
+CAG,1996-01-02,2026-06-30,23217@1996-01-02,ok,sec_current,1.0,True,CONAGRA BRANDS INC.,ConAgra Foods; Conagra Brands
+CAH,1997-05-27,,721371@1997-05-27,ok,wiki_current,1.0,True,CARDINAL HEALTH INC,Cardinal Health
+CAM,2008-01-29,2016-04-04,941548@2008-01-29,ok,name_lookup,1.0,True,CAMERON INTERNATIONAL CORP,Cameron International
+CARR,2020-04-03,,1783180@2020-04-03,ok,wiki_current,1.0,True,CARRIER GLOBAL Corp,Carrier; Carrier Global
+CAT,1996-01-02,,18230@1996-01-02,ok,wiki_current,1.0,True,CATERPILLAR INC,Caterpillar Inc.
+CB,1996-01-02,,896159@1996-01-02,ok,wiki_current,1.0,True,Chubb Ltd,Chubb; Chubb Limited
+CBOE,2017-03-01,,1374310@2017-03-01,ok,wiki_current,1.0,True,"Cboe Global Markets, Inc.",Cboe Global Markets; Cboe Holdings
+CBRE,2006-11-10,,1138118@2006-11-10,ok,wiki_current,1.0,True,"CBRE GROUP, INC.",CBRE Group
+CBS,1996-01-02,2019-12-05,813828@1996-01-02,ok,name_hint,1.0,True,Paramount Global,CBS Corp
+CCE,1998-10-08,2016-05-31,1491675@1998-10-08,ok,name_lookup,1.0,True,"COCA-COLA EUROPEAN PARTNERS US, LLC",Coca-Cola Enterprises
+CCEP,2016-01-04,2016-05-31,1491675@2016-01-04,ok,name_hint,1.0,True,"COCA-COLA EUROPEAN PARTNERS US, LLC",Coca-Cola Enterprises
+CCI,2012-03-13,,1051470@2012-03-13,ok,wiki_current,1.0,True,CROWN CASTLE INC.,Crown Castle
+CCL,1998-12-22,,815097@1998-12-22,ok,wiki_current,1.0,True,Carnival Corp Ltd.,Carnival Corporation
+CDAY,2021-09-20,2024-02-01,1725057@2021-09-20,ok,name_lookup,1.0,True,"Dayforce, Inc.",Ceridian
+CDNS,2017-09-18,,813672@2017-09-18,ok,wiki_current,1.0,True,CADENCE DESIGN SYSTEMS INC,Cadence Design Systems
+CDW,2019-09-23,,1402057@2019-09-23,ok,wiki_current,1.0,True,CDW Corp,CDW; CDW Corporation
+CE,2018-12-24,2025-03-24,1306830@2018-12-24,ok,sec_current,1.0,True,Celanese Corp,Celanese
+CEG,2022-02-02,,1868275@2022-02-02,ok,wiki_current,1.0,True,Constellation Energy Corp,Constellation Energy; Constellation Energy Group
+CELG,2006-11-06,2019-11-21,816284@2006-11-06,ok,name_lookup,1.0,True,CELGENE CORP /DE/,Celgene
+CERN,2010-04-30,2022-06-08,804753@2010-04-30,ok,name_lookup,1.0,True,CERNER Corp,Cerner
+CF,2008-08-27,,1324404@2008-08-27,ok,wiki_current,1.0,True,"CF Industries Holdings, Inc.",CF Industries
+CFG,2016-02-01,,759944@2016-02-01,ok,wiki_current,1.0,True,CITIZENS FINANCIAL GROUP INC/RI,Citizens; Citizens Financial Group
+CFN,2009-09-01,2015-03-17,1457543@2009-09-01,ok,name_lookup,1.0,True,CAREFUSION Corp,Carefusion
+CHD,2015-12-29,,313927@2015-12-29,ok,wiki_current,1.0,True,CHURCH & DWIGHT CO INC /DE/,Church & Dwight
+CHK,2006-03-03,2018-03-19,895126@2006-03-03,ok,name_lookup,1.0,True,EXPAND ENERGY Corp,Chesapeake Energy
+CHRW,2007-03-02,,1043277@2007-03-02,ok,wiki_current,1.0,True,"C. H. ROBINSON WORLDWIDE, INC.",C.H. Robinson
+CHTR,2016-09-08,,1091667@2016-09-08,ok,wiki_current,1.0,True,"CHARTER COMMUNICATIONS, INC. /MO/",Charter Communications
+CI,1996-01-02,,701221@1996-01-02; 1739940@2019-02-28,ok,segmented,1.0,True,Cigna Holding Co -> Cigna Group,Cigna; Cigna Corp
+CINF,1997-12-18,,20286@1997-12-18,ok,wiki_current,1.0,True,CINCINNATI FINANCIAL CORP,Cincinnati Financial
+CL,1996-01-02,,21665@1996-01-02,ok,wiki_current,1.0,True,COLGATE PALMOLIVE CO,Colgate-Palmolive
+CLX,1996-01-02,,21076@1996-01-02,ok,wiki_current,1.0,True,CLOROX CO /DE/,Clorox
+CMA,1996-01-02,2024-06-24,28412@1996-01-02,ok,name_lookup,1.0,True,COMERICA INC,Comerica
+CMCSA,1996-01-02,,1166691@1996-01-02,ok,wiki_current,1.0,True,COMCAST CORP,Comcast
+CMCSK,2015-09-21,2015-12-14,1166691@2015-09-21,ok,name_hint,1.0,True,COMCAST CORP,Comcast Class K Special; Comcast Corp; Comcast Series K
+CME,2006-08-11,,1156375@2006-08-11,ok,wiki_current,1.0,True,CME GROUP INC.,CME Group
+CMG,2011-04-28,,1058090@2011-04-28,ok,wiki_current,1.0,True,CHIPOTLE MEXICAN GRILL INC,Chipotle Mexican Grill
+CMI,1996-01-02,,26172@1996-01-02,ok,wiki_current,1.0,True,CUMMINS INC,Cummins
+CMS,1999-05-03,,811156@1999-05-03,ok,wiki_current,1.0,True,CMS ENERGY CORP,CMS Energy
+CNC,2016-03-30,,1071739@2016-03-30,ok,wiki_current,1.0,True,CENTENE CORP,Centene Corporation
+CNP,1996-01-02,,1130310@1996-01-02,ok,wiki_current,1.0,True,CENTERPOINT ENERGY INC,CenterPoint Energy
+CNX,2006-06-28,2016-03-04,1070412@2006-06-28,ok,sec_current,1.0,True,CNX Resources Corp,Consol Energy
+COF,1998-07-01,,927628@1998-07-01,ok,wiki_current,1.0,True,CAPITAL ONE FINANCIAL CORP,Capital One
+COG,2008-06-23,2021-10-04,858470@2008-06-23,ok,name_lookup,1.0,True,Coterra Energy Inc.,Cabot Oil & Gas
+COIN,2025-05-19,,1679788@2025-05-19,ok,wiki_current,1.0,True,"Coinbase Global, Inc.",Coinbase
+COL,2001-07-02,2018-11-27,1137411@2001-07-02,ok,name_lookup,1.0,True,ROCKWELL COLLINS INC,Rockwell Collins
+COO,2016-09-23,,711404@2016-09-23,ok,wiki_current,1.0,True,"COOPER COMPANIES, INC.",Cooper Companies (The); The Cooper Companies
+COP,1996-01-02,,1163165@1996-01-02,ok,wiki_current,1.0,True,CONOCOPHILLIPS,ConocoPhillips
+COR,2023-08-30,,1140859@2023-08-30,ok,wiki_current,1.0,True,"Cencora, Inc.",Cencora
+COST,1996-01-02,,909832@1996-01-02,ok,wiki_current,1.0,True,COSTCO WHOLESALE CORP /NEW,Costco
+COTY,2016-10-03,2020-09-21,1024305@2016-10-03,ok,sec_current,1.0,True,COTY INC.,Coty
+COV,2011-03-01,2015-01-27,1385187@2011-03-01,ok,name_lookup,1.0,True,Covidien plc,Covidien
+CPAY,2024-03-25,,1175454@2024-03-25,ok,wiki_current,1.0,True,"CORPAY, INC.",Corpay
+CPB,1996-01-02,2026-06-22,16732@1996-01-02,ok,sec_current,1.0,True,CAMPBELL'S Co,Campbell's
+CPGX,2015-07-02,2016-07-01,1629995@2015-07-02,ok,name_lookup,1.0,True,"Columbia Pipeline Group, Inc.",Columbia Pipeline Group
+CPRI,2016-01-04,2020-05-12,1530721@2016-01-04,ok,sec_current,1.0,True,Capri Holdings Ltd,Capri Holdings
+CPRT,2018-07-02,,900075@2018-07-02,ok,wiki_current,1.0,True,COPART INC,Copart
+CPT,2022-04-04,,906345@2022-04-04,ok,wiki_current,1.0,True,CAMDEN PROPERTY TRUST,Camden Property Trust
+CRH,2025-12-22,,849395@2025-12-22,ok,wiki_current,1.0,True,CRH PUBLIC LTD CO,CRH; CRH plc
+CRL,2021-05-14,,1100682@2021-05-14,ok,wiki_current,1.0,True,"CHARLES RIVER LABORATORIES INTERNATIONAL, INC.",Charles River Laboratories
+CRM,2008-09-15,,1108524@2008-09-15,ok,wiki_current,1.0,True,"Salesforce, Inc.",Salesforce
+CRWD,2024-06-24,,1535527@2024-06-24,ok,wiki_current,1.0,True,"CrowdStrike Holdings, Inc.",CrowdStrike
+CSCO,1996-01-02,,858877@1996-01-02,ok,wiki_current,1.0,True,"CISCO SYSTEMS, INC.",Cisco
+CSGP,2022-09-19,,1057352@2022-09-19,ok,wiki_current,1.0,True,"COSTAR GROUP, INC.",CoStar Group
+CSRA,2015-11-30,2018-04-04,1646383@2015-11-30,ok,name_lookup,1.0,True,CSRA Inc.,CSRA
+CSX,1996-01-02,,277948@1996-01-02,ok,wiki_current,1.0,True,CSX CORP,CSX Corporation
+CTAS,2001-03-01,,723254@2001-03-01,ok,wiki_current,1.0,True,CINTAS CORP,Cintas
+CTL,1999-03-25,2020-09-18,18926@1999-03-25,ok,rename_chain,1.0,True,"Lumen Technologies, Inc.",Lumen Technologies
+CTLT,2020-09-21,2024-12-23,1596783@2020-09-21,ok,name_lookup,1.0,True,"Catalent, Inc.",Catalent
+CTRA,2021-10-04,2026-05-07,858470@2021-10-04,ok,name_lookup,1.0,True,Coterra Energy Inc.,Coterra Energy
+CTSH,2006-11-17,,1058290@2006-11-17,ok,wiki_current,1.0,True,COGNIZANT TECHNOLOGY SOLUTIONS CORP,Cognizant
+CTVA,2019-06-03,,1755672@2019-06-03,ok,sec_current,1.0,True,"Corteva, Inc.",Corteva
+CTXS,1999-12-01,2022-10-03,877890@1999-12-01,ok,name_lookup,1.0,True,CITRIX SYSTEMS INC,Citrix Systems
+CVC,2010-12-20,2016-06-21,1053112@2010-12-20,ok,name_lookup,1.0,True,CABLEVISION SYSTEMS CORP /NY,Cablevision; Cablevision Systems
+CVNA,2025-12-22,,1690820@2025-12-22,ok,wiki_current,1.0,True,CARVANA CO.,Carvana
+CVS,1996-01-02,,64803@1996-01-02,ok,wiki_current,1.0,True,CVS HEALTH Corp,CVS Health
+CVX,1996-01-02,,93410@1996-01-02,ok,wiki_current,1.0,True,CHEVRON CORP,Chevron Corporation
+CXO,2016-02-22,2021-01-21,1358071@2016-02-22,ok,name_lookup,1.0,True,CONCHO RESOURCES INC,Concho Resources
+CZR,2021-03-22,2025-09-22,1590895@2021-03-22,ok,sec_current,1.0,True,"Caesars Entertainment, Inc.",Caesars Entertainment
+D,1996-01-02,,715957@1996-01-02,ok,wiki_current,1.0,True,"DOMINION ENERGY, INC",Dominion Energy; Dominion Resources
+DAL,2013-09-11,,27904@2013-09-11,ok,wiki_current,1.0,True,"DELTA AIR LINES, INC.",Delta Air Lines
+DASH,2025-03-24,,1792789@2025-03-24,ok,wiki_current,1.0,True,"DoorDash, Inc.",DoorDash
+DAY,2024-02-01,2026-02-09,1725057@2024-02-01,ok,name_lookup,1.0,True,"Dayforce, Inc.",Dayforce
+DD,1996-01-02,2017-09-01,30554@1996-01-02,ok,name_lookup,1.0,True,"EIDP, Inc.",Du Pont E I De Nemours; DuPont
+DD,2019-06-03,,1666700@2019-06-03,ok,wiki_current,1.0,True,"DuPont de Nemours, Inc.",Du Pont E I De Nemours; DuPont
+DDOG,2025-07-09,,1561550@2025-07-09,ok,wiki_current,1.0,True,"Datadog, Inc.",Datadog
+DE,1996-01-02,,315189@1996-01-02,ok,wiki_current,1.0,True,DEERE & CO,Deere & Company
+DECK,2024-03-18,,910521@2024-03-18,ok,wiki_current,1.0,True,DECKERS OUTDOOR CORP,Deckers Brands; Deckers Outdoor
+DELL,2024-09-23,,1571996@2024-09-23,ok,wiki_current,1.0,True,Dell Technologies Inc.,Dell; Dell Technologies
+DFS,2007-07-02,2025-05-19,1393612@2007-07-02,ok,name_lookup,1.0,True,Discover Financial Services,Discover Financial
+DG,2012-12-03,,29534@2012-12-03,ok,wiki_current,1.0,True,DOLLAR GENERAL CORP,Dollar General
+DGX,2002-12-12,,1022079@2002-12-12,ok,wiki_current,1.0,True,QUEST DIAGNOSTICS INC,Quest Diagnostics
+DHI,2005-07-05,,882184@2005-07-05,ok,wiki_current,1.0,True,HORTON D R INC /DE/,D. R. Horton
+DHR,1998-11-18,,313616@1998-11-18,ok,wiki_current,1.0,True,DANAHER CORP /DE/,Danaher Corporation
+DIS,1996-01-02,,1001039@1996-01-02; 1744489@2019-05-08,ok,segmented,1.0,True,TWDC Enterprises 18 Corp. -> Walt Disney Co,The Walt Disney Company; Walt Disney Co; Walt Disney Company (The)
+DISCA,2010-03-01,2022-04-11,1437107@2010-03-01,ok,name_lookup,1.0,True,"Warner Bros. Discovery, Inc.","Discovery, Inc."
+DISCK,2014-08-07,2022-04-11,1437107@2014-08-07,ok,name_lookup,1.0,True,"Warner Bros. Discovery, Inc.","Discovery Communications; Discovery, Inc."
+DISH,2017-03-13,2023-06-20,1001082@2017-03-13,ok,name_lookup,1.0,True,DISH Network CORP,Dish Network
+DLR,2016-05-18,,1297996@2016-05-18,ok,wiki_current,1.0,True,"DIGITAL REALTY TRUST, INC.",Digital Realty
+DLTR,2011-12-19,,935703@2011-12-19,ok,wiki_current,1.0,True,"DOLLAR TREE, INC.",Dollar Tree
+DNB,2008-12-02,2017-04-05,1115222@2008-12-02,ok,name_lookup,1.0,True,DUN & BRADSTREET CORP/NW,Dun & Bradstreet
+DNR,2009-04-02,2015-03-23,945764@2009-04-02,ok,name_lookup,1.0,True,DENBURY INC,Denbury Resources
+DO,2009-02-26,2016-10-03,949039@2009-02-26,ok,name_lookup,1.0,True,"DIAMOND OFFSHORE DRILLING, INC.",Diamond Offshore Drilling
+DOC,2024-03-04,,765880@2024-03-04,ok,wiki_current,1.0,True,"HEALTHPEAK PROPERTIES, INC.",Healthpeak Properties
+DOV,1996-01-02,,29905@1996-01-02,ok,wiki_current,1.0,True,DOVER Corp,Dover Corporation
+DOW,1996-01-02,2017-09-01,29915@1996-01-02,ok,name_lookup,1.0,True,DOW CHEMICAL CO /DE/,Dow; Dow Chemical Company; Dow Inc.
+DOW,2019-04-02,,1751788@2019-04-02,ok,wiki_current,1.0,True,DOW INC.,Dow; Dow Chemical Company; Dow Inc.
+DPZ,2020-05-12,,1286681@2020-05-12,ok,wiki_current,1.0,True,DOMINOS PIZZA INC,Domino's; Domino's Pizza
+DRE,2017-07-26,2022-10-03,783280@2017-07-26,ok,name_lookup,1.0,True,DUKE REALTY CORP,Duke Realty
+DRI,1996-01-02,,940944@1996-01-02,ok,wiki_current,1.0,True,DARDEN RESTAURANTS INC,Darden Restaurants
+DTE,1996-01-02,,936340@1996-01-02,ok,wiki_current,1.0,True,DTE ENERGY CO,DTE Energy
+DTV,2006-12-04,2015-07-27,1465112@2006-12-04,ok,name_lookup,1.0,True,DIRECTV,DirecTV
+DUK,1996-01-02,,1326160@1996-01-02,ok,wiki_current,1.0,True,Duke Energy CORP,Duke Energy
+DVA,2008-07-31,,927066@2008-07-31,ok,wiki_current,1.0,True,DAVITA INC.,DaVita
+DVN,2000-08-30,,1090012@2000-08-30,ok,wiki_current,1.0,True,DEVON ENERGY CORP/DE,Devon Energy
+DWDP,2017-09-01,2019-06-03,1666700@2017-09-01,ok,name_hint,1.0,True,"DuPont de Nemours, Inc.",DowDuPont; DuPont
+DXC,1996-01-02,2015-12-01,23082@1996-01-02,ok,name_hint,1.0,True,COMPUTER SCIENCES CORP,Computer Sciences Corp; DXC Technology
+DXC,2017-04-04,2023-10-02,1688568@2017-04-04,ok,sec_current,1.0,True,DXC Technology Co,Computer Sciences Corp; DXC Technology
+DXCM,2020-05-12,,1093557@2020-05-12,ok,wiki_current,1.0,True,DEXCOM INC,Dexcom
+EA,2002-07-22,2026-08-05,712515@2002-07-22,ok,name_lookup,1.0,True,ELECTRONIC ARTS INC.,Electronic Arts
+EBAY,2002-07-22,,1065088@2002-07-22,ok,wiki_current,1.0,True,EBAY INC,eBay Inc.
+ECL,1996-01-02,,31462@1996-01-02,ok,wiki_current,1.0,True,ECOLAB INC.,Ecolab
+ED,1996-01-02,,1047862@1996-01-02,ok,wiki_current,1.0,True,CONSOLIDATED EDISON INC,Consolidated Edison
+EFX,1997-06-19,,33185@1997-06-19,ok,wiki_current,1.0,True,EQUIFAX INC,Equifax
+EG,2023-07-10,,1095073@2023-07-10,ok,wiki_current,1.0,True,"EVEREST GROUP, LTD.",Everest Group
+EIX,1996-01-02,,827052@1996-01-02,ok,wiki_current,1.0,True,EDISON INTERNATIONAL,Edison International
+EL,2006-01-05,,1001250@2006-01-05,ok,wiki_current,1.0,True,ESTEE LAUDER COMPANIES INC,Estée Lauder Companies (The)
+ELV,2022-06-28,,1156039@2022-06-28,ok,wiki_current,1.0,True,"Elevance Health, Inc.",Elevance Health
+EMC,1996-03-28,2016-09-07,790070@1996-03-28,ok,name_lookup,1.0,True,EMC CORP,EMC Corporation
+EME,2025-09-22,,105634@2025-09-22,ok,wiki_current,1.0,True,"EMCOR Group, Inc.",Emcor
+EMN,1996-01-02,2025-11-04,915389@1996-01-02,ok,sec_current,1.0,True,EASTMAN CHEMICAL CO,Eastman Chemical Co.
+EMR,1996-01-02,,32604@1996-01-02,ok,wiki_current,1.0,True,EMERSON ELECTRIC CO,Emerson Electric
+ENDP,2015-01-27,2017-03-02,1593034@2015-01-27,ok,name_lookup,1.0,True,Endo International plc,Endo International
+ENPH,2021-01-07,2025-09-22,1463101@2021-01-07,ok,sec_current,1.0,True,"Enphase Energy, Inc.",Enphase Energy
+EOG,2000-11-02,,821189@2000-11-02,ok,wiki_current,1.0,True,EOG RESOURCES INC,EOG Resources
+EPAM,2021-12-14,2026-06-02,1352010@2021-12-14,ok,sec_current,1.0,True,"EPAM Systems, Inc.",EPAM Systems
+EQIX,2015-03-23,,1101239@2015-03-23,ok,wiki_current,1.0,True,EQUINIX INC,Equinix
+EQR,2001-12-03,2026-08-18,906107@2001-12-03,ok,name_hint,1.0,True,VIVMARK RESIDENTIAL,Equity Residential
+EQT,2008-12-19,2018-11-13,33213@2008-12-19,ok,sec_current,1.0,True,EQT Corp,EQT Corporation
+EQT,2022-10-03,,33213@2022-10-03,ok,wiki_current,1.0,True,EQT Corp,EQT Corporation
+ERIE,2024-09-23,,922621@2024-09-23,ok,wiki_current,1.0,True,ERIE INDEMNITY CO,Erie Indemnity
+ES,2009-03-17,,72741@2009-03-17,ok,wiki_current,1.0,True,EVERSOURCE ENERGY,Eversource Energy
+ESRX,2003-09-26,2018-12-21,1532063@2003-09-26,ok,name_lookup,1.0,True,Express Scripts Holding Co.,Express Scripts
+ESS,2014-04-02,,920522@2014-04-02,ok,wiki_current,1.0,True,"ESSEX PROPERTY TRUST, INC.",Essex Property Trust
+ESV,2012-07-31,2016-03-30,314808@2012-07-31,ok,name_hint,1.0,True,Valaris Ltd,Ensco; Ensco plc; Valaris
+ETFC,2004-04-01,2020-10-07,1015780@2004-04-01,ok,name_hint,1.0,True,E TRADE FINANCIAL CORP,E Trade Financial; E-Trade
+ETN,1996-01-02,,1551182@1996-01-02,ok,wiki_current,1.0,True,Eaton Corp plc,Eaton Corporation
+ETR,1996-01-02,,65984@1996-01-02,ok,wiki_current,1.0,True,ENTERGY CORP /DE/,Entergy
+ETSY,2020-09-21,2024-09-23,1370637@2020-09-21,ok,sec_current,1.0,True,ETSY INC,Etsy
+EVHC,2016-12-02,2018-10-11,1678531@2016-12-02,ok,name_lookup,1.0,True,Envision Healthcare Corp,Envision Healthcare
+EVRG,2018-06-05,,1711269@2018-06-05,ok,wiki_current,1.0,True,"Evergy, Inc.",Evergy
+EW,2011-04-01,,1099800@2011-04-01,ok,wiki_current,1.0,True,Edwards Lifesciences Corp,Edwards Lifesciences
+EXC,1996-01-02,,1109357@1996-01-02,ok,wiki_current,1.0,True,EXELON CORP,Exelon
+EXE,2025-03-24,,895126@2025-03-24,ok,wiki_current,1.0,True,EXPAND ENERGY Corp,Expand Energy
+EXPD,2007-10-10,,746515@2007-10-10,ok,wiki_current,1.0,True,EXPEDITORS INTERNATIONAL OF WASHINGTON INC,Expeditors International
+EXPE,2007-10-02,,1324424@2007-10-02,ok,wiki_current,1.0,True,"Expedia Group, Inc.",Expedia; Expedia Group
+EXR,2016-01-19,,1289490@2016-01-19,ok,wiki_current,1.0,True,Extra Space Storage Inc.,Extra Space Storage
+F,1996-01-02,,37996@1996-01-02,ok,wiki_current,1.0,True,FORD MOTOR CO,Ford Motor Company
+FANG,2018-12-03,,1539838@2018-12-03,ok,wiki_current,1.0,True,"Diamondback Energy, Inc.",Diamondback Energy
+FAST,2008-09-15,,815556@2008-09-15,ok,wiki_current,1.0,True,FASTENAL CO,Fastenal
+FB,2013-12-23,2022-06-09,1326801@2013-12-23,ok,rename_chain,1.0,True,"Meta Platforms, Inc.",Facebook; Meta Platforms
+FBHS,2016-06-24,2022-12-19,1519751@2016-06-24,ok,name_lookup,1.0,True,"Fortune Brands Innovations, Inc.",Fortune Brands Home & Security
+FCPT,2015-11-10,2015-11-17,1650132@2015-11-10,ok,sec_current,1.0,True,"Four Corners Property Trust, Inc.",Four Corners Property Trust
+FCX,1996-01-02,,831259@1996-01-02,ok,wiki_current,1.0,True,FREEPORT-MCMORAN INC,Freeport-McMoRan
+FDO,2001-08-06,2015-07-07,34408@2001-08-06,ok,name_lookup,1.0,True,FAMILY DOLLAR STORES INC,Family Dollar
+FDS,2021-12-20,,1013237@2021-12-20,ok,wiki_current,1.0,True,FACTSET RESEARCH SYSTEMS INC,FactSet
+FDX,1996-01-02,,1048911@1996-01-02,ok,wiki_current,1.0,True,FEDEX CORP,FedEx
+FE,1996-01-02,,1031296@1996-01-02,ok,wiki_current,1.0,True,FIRSTENERGY CORP,FirstEnergy
+FFIV,2010-12-20,,1048695@2010-12-20,ok,wiki_current,1.0,True,"F5, INC.","F5 Networks; F5, Inc."
+FI,2023-06-07,2025-11-11,798354@2023-06-07,ok,rename_chain,1.0,True,FISERV INC,Fiserv
+FICO,2023-03-20,,814547@2023-03-20,ok,wiki_current,1.0,True,FAIR ISAAC CORP,Fair Isaac
+FIS,2006-11-10,,1136893@2006-11-10,ok,wiki_current,1.0,True,"Fidelity National Information Services, Inc.",Fidelity National Information Services
+FISV,2001-04-02,2023-06-07,798354@2001-04-02,ok,sec_current,1.0,True,FISERV INC,Fiserv
+FISV,2025-11-11,,798354@2025-11-11,ok,wiki_current,1.0,True,FISERV INC,Fiserv
+FITB,1996-03-08,,35527@1996-03-08,ok,wiki_current,1.0,True,FIFTH THIRD BANCORP,Fifth Third Bancorp
+FIX,2025-12-22,,1035983@2025-12-22,ok,wiki_current,1.0,True,COMFORT SYSTEMS USA INC,Comfort Systems USA
+FL,2016-04-04,2019-08-09,850209@2016-04-04,ok,name_lookup,1.0,True,"FOOT LOCKER, INC.",Foot Locker
+FLIR,2009-01-02,2021-05-14,354908@2009-01-02,ok,name_lookup,1.0,True,"Teledyne FLIR, LLC",FLIR Systems
+FLR,2000-12-22,2019-06-03,1124198@2000-12-22,ok,sec_current,1.0,True,FLUOR CORP,Fluor Corporation
+FLS,2008-10-02,2021-03-22,30625@2008-10-02,ok,sec_current,1.0,True,FLOWSERVE CORP,Flowserve
+FLT,2018-06-20,2024-03-25,1175454@2018-06-20,ok,name_lookup,1.0,True,"CORPAY, INC.",FleetCor Technologies
+FMC,2009-08-19,2025-03-24,37785@2009-08-19,ok,sec_current,1.0,True,FMC CORP,FMC Corporation
+FOSL,2012-04-04,2016-01-05,883569@2012-04-04,ok,sec_current,1.0,True,"Fossil Group, Inc.",Fossil Group
+FOX,2015-09-21,,1308161@2015-09-21; 1754301@2019-03-18,ok,segmented,1.0,True,"TWENTY-FIRST CENTURY FOX, INC. -> Fox Corp",Fox Corporation; Fox Corporation (Class B); Twenty-First Century Fox; Twenty-First Century Fox Class B
+FOXA,2004-12-20,,1308161@2004-12-20; 1754301@2019-03-18,ok,segmented,1.0,True,"TWENTY-FIRST CENTURY FOX, INC. -> Fox Corp",Fox Corporation; Fox Corporation (Class A); Twenty-First Century Fox
+FRC,2019-01-02,2023-05-04,-@2019-01-02,no_sec_data,override,,,,First Republic Bank
+FRT,2016-02-01,,34903@2016-02-01,ok,wiki_current,1.0,True,FEDERAL REALTY INVESTMENT TRUST,Federal Realty Investment Trust
+FSLR,2009-10-16,2017-03-20,1274494@2009-10-16,ok,sec_current,1.0,True,"FIRST SOLAR, INC.",First Solar
+FSLR,2022-12-19,,1274494@2022-12-19,ok,wiki_current,1.0,True,"FIRST SOLAR, INC.",First Solar
+FTI,2009-06-05,2021-02-12,1135152@2009-06-05; 1681459@2017-01-13,ok,segmented,1.0,True,FMC TECHNOLOGIES INC -> TechnipFMC plc,FMC Technologies; TechnipFMC
+FTNT,2018-10-11,,1262039@2018-10-11,ok,wiki_current,1.0,True,"Fortinet, Inc.",Fortinet
+FTR,2001-02-27,2017-03-20,20520@2001-02-27,ok,name_lookup,1.0,True,"Frontier Communications Parent, Inc.",Frontier Communications
+FTV,2016-07-05,,1659166@2016-07-05,ok,wiki_current,1.0,True,Fortive Corp,Fortive; Fortive Corp
+GAS,2011-12-13,2016-07-01,1004155@2011-12-13,ok,name_hint,1.0,True,SOUTHERN CO GAS,AGL Resources; AGL Resources.; Nicor Gas; Southern Co Gas
+GD,1996-01-02,,40533@1996-01-02,ok,wiki_current,1.0,True,GENERAL DYNAMICS CORP,General Dynamics
+GDDY,2024-06-24,,1609711@2024-06-24,ok,wiki_current,1.0,True,GoDaddy Inc.,GoDaddy
+GE,1996-01-02,,40545@1996-01-02,ok,wiki_current,1.0,True,GENERAL ELECTRIC CO,GE Aerospace
+GEHC,2023-01-04,,1932393@2023-01-04,ok,wiki_current,1.0,True,GE HealthCare Technologies Inc.,GE HealthCare
+GEN,2022-11-08,,849399@2022-11-08,ok,wiki_current,1.0,True,Gen Digital Inc.,Gen Digital
+GEV,2024-04-02,,1996810@2024-04-02,ok,wiki_current,1.0,True,GE Vernova Inc.,GE Vernova
+GGP,2013-12-10,2018-08-28,1496048@2013-12-10,ok,name_lookup,1.0,True,Brookfield Property REIT Inc.,GGP Inc.; General Growth Properties
+GILD,2004-07-01,,882095@2004-07-01,ok,wiki_current,1.0,True,"GILEAD SCIENCES, INC.",Gilead Sciences
+GIS,1996-01-02,,40704@1996-01-02,ok,wiki_current,1.0,True,GENERAL MILLS INC,General Mills
+GL,2019-08-08,,320335@2019-08-08,ok,wiki_current,1.0,True,GLOBE LIFE INC.,Globe Life
+GLW,1996-01-02,,24741@1996-01-02,ok,wiki_current,1.0,True,CORNING INC /NY,Corning Inc.
+GM,2013-06-07,,1467858@2013-06-07,ok,wiki_current,1.0,True,General Motors Co,General Motors
+GMCR,2014-03-24,2016-03-03,909954@2014-03-24,ok,name_lookup,1.0,True,"KEURIG GREEN MOUNTAIN, INC.",Keurig Green Mountain
+GME,2007-12-14,2016-04-25,1326380@2007-12-14,ok,sec_current,1.0,True,GameStop Corp.,GameStop
+GNRC,2021-03-22,,1474735@2021-03-22,ok,wiki_current,1.0,True,GENERAC HOLDINGS INC.,Generac; Generac Holdings
+GNW,2005-12-02,2015-11-18,1276520@2005-12-02,ok,sec_current,1.0,True,GENWORTH FINANCIAL INC,Genworth Financial
+GOOG,2014-04-03,,1652044@2014-04-03,ok,wiki_current,0.957,True,Alphabet Inc.,Alphabet Inc. (Class C)
+GOOGL,2006-04-03,,1652044@2006-04-03,ok,wiki_current,0.957,True,Alphabet Inc.,Alphabet Inc. (Class A); Google
+GPC,1996-01-02,,40987@1996-01-02,ok,wiki_current,1.0,True,GENUINE PARTS CO,Genuine Parts Company
+GPN,2016-04-25,,1123360@2016-04-25,ok,wiki_current,1.0,True,GLOBAL PAYMENTS INC,Global Payments
+GPS,1996-01-02,2022-02-02,39911@1996-01-02,ok,name_lookup,1.0,True,GAP INC,Gap
+GRMN,2012-12-12,,1121788@2012-12-12,ok,wiki_current,1.0,True,GARMIN LTD,Garmin
+GS,2002-07-22,,886982@2002-07-22,ok,wiki_current,1.0,True,GOLDMAN SACHS GROUP INC,Goldman Sachs
+GT,1996-01-02,2019-02-27,42582@1996-01-02,ok,sec_current,1.0,True,GOODYEAR TIRE & RUBBER CO /OH/,The Goodyear Tire & Rubber Company
+GWW,1996-01-02,,277135@1996-01-02,ok,wiki_current,1.0,True,"W.W. GRAINGER, INC.",W. W. Grainger
+HAL,1996-01-02,,45012@1996-01-02,ok,wiki_current,1.0,True,HALLIBURTON CO,Halliburton
+HAR,2006-02-01,2017-03-13,800459@2006-02-01,ok,name_lookup,1.0,True,HARMAN INTERNATIONAL INDUSTRIES INC /DE/,Harman International
+HAS,1996-01-02,,46080@1996-01-02,ok,wiki_current,1.0,True,"HASBRO, INC.",Hasbro
+HBAN,1997-08-06,,49196@1997-08-06,ok,wiki_current,1.0,True,HUNTINGTON BANCSHARES INC /MD/,Huntington Bancshares
+HBI,2015-03-23,2021-12-20,1359841@2015-03-23,ok,name_hint,1.0,True,Hanesbrands Inc.,Hanesbrands
+HCA,2015-01-27,,860730@2015-01-27,ok,wiki_current,1.0,True,"HCA Healthcare, Inc.",HCA Healthcare; HCA Holdings
+HCBK,2007-02-15,2015-11-02,921847@2007-02-15,ok,name_lookup,1.0,True,HUDSON CITY BANCORP INC,Hudson City Bancorp
+HCP,2008-03-31,2019-11-05,765880@2008-03-31,ok,name_hint,1.0,True,"HEALTHPEAK PROPERTIES, INC.",HCP Inc; Healthpeak Properties
+HD,1996-01-02,,354950@1996-01-02,ok,wiki_current,1.0,True,"HOME DEPOT, INC.",Home Depot (The)
+HES,1996-01-02,2025-07-23,4447@1996-01-02,ok,name_lookup,1.0,True,HESS CORP,Hess Corporation
+HFC,2018-06-18,2021-06-04,48039@2018-06-18,ok,name_lookup,1.0,True,HollyFrontier Corp,HollyFrontier
+HIG,1996-01-02,,874766@1996-01-02,ok,wiki_current,1.0,True,"HARTFORD INSURANCE GROUP, INC.",Hartford (The)
+HII,2018-01-03,,1501585@2018-01-03,ok,wiki_current,1.0,True,"HUNTINGTON INGALLS INDUSTRIES, INC.",Huntington Ingalls Industries
+HLT,2017-06-19,,1585689@2017-06-19,ok,wiki_current,1.0,True,Hilton Worldwide Holdings Inc.,Hilton; Hilton Worldwide
+HOG,2000-01-31,2020-06-22,793952@2000-01-31,ok,sec_current,1.0,True,"HARLEY-DAVIDSON, INC.",Harley-Davidson
+HOLX,2016-03-30,2026-04-09,859737@2016-03-30,ok,name_hint,1.0,True,HOLOGIC INC,Hologic
+HON,1996-01-02,,773840@1996-01-02,ok,wiki_current,1.0,True,HONEYWELL INTERNATIONAL INC,Honeywell International; Honeywell Technologies
+HOOD,2025-09-22,,1783879@2025-09-22,ok,wiki_current,1.0,True,"Robinhood Markets, Inc.",Robinhood Markets
+HOT,2000-11-17,2016-09-23,316206@2000-11-17,ok,name_lookup,1.0,True,"STARWOOD HOTELS & RESORTS WORLDWIDE, LLC",Starwood Hotels and Resorts
+HP,2010-03-01,2020-05-22,46765@2010-03-01,ok,sec_current,1.0,True,"Helmerich & Payne, Inc.",Helmerich & Payne
+HPE,2015-11-02,,1645590@2015-11-02,ok,wiki_current,1.0,True,Hewlett Packard Enterprise Co,Hewlett Packard Enterprise
+HPQ,1996-01-02,,47217@1996-01-02,ok,wiki_current,1.0,True,HP INC,HP Inc.
+HRB,1996-01-02,2020-09-21,12659@1996-01-02,ok,sec_current,1.0,True,H&R BLOCK INC,H&R Block
+HRL,2009-03-04,,48465@2009-03-04,ok,wiki_current,1.0,True,HORMEL FOODS CORP /DE/,Hormel Foods
+HRS,2008-09-22,2019-06-01,202058@2008-09-22,ok,name_lookup,1.0,True,"L3HARRIS TECHNOLOGIES, INC. /DE/",Harris Corporation
+HSIC,2015-03-18,,1000228@2015-03-18,ok,wiki_current,1.0,True,HENRY SCHEIN INC,Henry Schein
+HSP,2004-05-03,2015-09-03,1274057@2004-05-03,ok,name_lookup,1.0,True,HOSPIRA INC,Hospira
+HST,2007-03-20,,1070750@2007-03-20,ok,wiki_current,1.0,True,"HOST HOTELS & RESORTS, INC.",Host Hotels & Resorts
+HSY,1996-01-02,,47111@1996-01-02,ok,wiki_current,1.0,True,HERSHEY CO,Hershey Company (The)
+HUBB,2023-10-18,,48898@2023-10-18,ok,wiki_current,1.0,True,HUBBELL INC,Hubbell; Hubbell Incorporated
+HUM,1996-01-02,,49071@1996-01-02,ok,wiki_current,1.0,True,HUMANA INC,Humana
+HWM,2020-04-06,,4281@2020-04-06,ok,wiki_current,1.0,True,Howmet Aerospace Inc.,Howmet Aerospace
+IBKR,2025-08-28,,1381197@2025-08-28,ok,wiki_current,1.0,True,"Interactive Brokers Group, Inc.",Interactive Brokers
+IBM,1996-01-02,,51143@1996-01-02,ok,wiki_current,1.0,True,INTERNATIONAL BUSINESS MACHINES CORP,IBM
+ICE,2007-09-26,,1571949@2007-09-26,ok,wiki_current,1.0,True,"Intercontinental Exchange, Inc.",Intercontinental Exchange
+IDXX,2017-01-05,,874716@2017-01-05,ok,wiki_current,1.0,True,IDEXX LABORATORIES INC /DE,Idexx Laboratories
+IEX,2019-08-09,,832101@2019-08-09,ok,wiki_current,1.0,True,IDEX CORP /DE/,IDEX Corporation
+IFF,1996-01-02,,51253@1996-01-02,ok,wiki_current,1.0,True,INTERNATIONAL FLAVORS & FRAGRANCES INC,International Flavors & Fragrances
+ILMN,2015-11-19,2024-06-24,1110803@2015-11-19,ok,sec_current,1.0,True,"ILLUMINA, INC.","Illumina; Illumina, Inc."
+INCY,2017-02-28,,879169@2017-02-28,ok,wiki_current,1.0,True,INCYTE CORP,Incyte
+INFO,2017-06-02,2022-03-02,1598014@2017-06-02,ok,name_lookup,1.0,True,IHS Markit Ltd.,IHS Markit
+INTC,1996-01-02,,50863@1996-01-02,ok,wiki_current,1.0,True,INTEL CORP,Intel
+INTU,2000-12-11,,896878@2000-12-11,ok,wiki_current,1.0,True,INTUIT INC.,Intuit
+INVH,2022-09-19,,1687229@2022-09-19,ok,wiki_current,1.0,True,Invitation Homes Inc.,Invitation Homes
+IP,1996-01-02,,51434@1996-01-02,ok,wiki_current,1.0,True,INTERNATIONAL PAPER CO /NEW/,International Paper
+IPG,1996-01-02,2025-11-28,51644@1996-01-02,ok,name_lookup,1.0,True,"INTERPUBLIC GROUP OF COMPANIES, INC.",Interpublic Group
+IPGP,2018-03-07,2022-06-21,1111928@2018-03-07,ok,sec_current,1.0,True,IPG PHOTONICS CORP,IPG Photonics
+IQV,2017-08-29,,1478242@2017-08-29,ok,wiki_current,1.0,True,IQVIA HOLDINGS INC.,IQVIA
+IR,2010-11-17,,1466258@2010-11-17; 1699150@2020-02-26,ok,segmented,1.0,True,Trane Technologies plc -> Ingersoll Rand Inc.,Ingersoll Rand; Ingersoll-Rand
+IRM,2009-01-06,,1020569@2009-01-06,ok,wiki_current,1.0,True,IRON MOUNTAIN INC,Iron Mountain
+ISRG,2008-06-02,,1035267@2008-06-02,ok,wiki_current,1.0,True,INTUITIVE SURGICAL INC,Intuitive Surgical
+IT,2017-04-05,,749251@2017-04-05,ok,wiki_current,1.0,True,GARTNER INC,Gartner
+ITW,1996-01-02,,49826@1996-01-02,ok,wiki_current,1.0,True,ILLINOIS TOOL WORKS INC,Illinois Tool Works
+IVZ,2008-08-21,,914208@2008-08-21,ok,wiki_current,1.0,True,Invesco Ltd.,Invesco
+J,2019-12-10,,52988@2019-12-10,ok,wiki_current,1.0,True,JACOBS SOLUTIONS INC.,Jacobs Engineering Group; Jacobs Solutions
+JBHT,2015-07-01,,728535@2015-07-01,ok,wiki_current,1.0,True,HUNT J B TRANSPORT SERVICES INC,J.B. Hunt
+JBL,2023-12-18,,898293@2023-12-18,ok,wiki_current,1.0,True,JABIL INC,Jabil; Jabil Circuit
+JCI,1996-01-02,,53669@1996-01-02; 833444@2016-11-23,ok,segmented,1.0,True,JOHNSON CONTROLS INC -> Johnson Controls International plc,Johnson Controls
+JEC,2007-10-26,2019-12-10,52988@2007-10-26,ok,name_lookup,1.0,True,JACOBS SOLUTIONS INC.,Jacobs Engineering Group
+JEF,2007-08-27,2019-09-26,96223@2007-08-27,ok,sec_current,1.0,True,Jefferies Financial Group Inc.,Jefferies Financial Group; Leucadia National
+JKHY,2018-11-13,,779152@2018-11-13,ok,wiki_current,1.0,True,JACK HENRY & ASSOCIATES INC,Jack Henry & Associates
+JNJ,1996-01-02,,200406@1996-01-02,ok,wiki_current,1.0,True,JOHNSON & JOHNSON,Johnson & Johnson
+JNPR,2006-06-02,2025-07-09,1043604@2006-06-02,ok,name_hint,1.0,True,JUNIPER NETWORKS INC,Juniper Networks
+JOY,2011-02-28,2015-10-08,801898@2011-02-28,ok,name_lookup,1.0,True,JOY GLOBAL INC,Joy Global
+JPM,1996-01-02,,19617@1996-01-02,ok,wiki_current,1.0,True,JPMORGAN CHASE & CO,JPMorgan Chase
+JWN,1996-01-02,2020-06-22,72333@1996-01-02,ok,name_lookup,1.0,True,NORDSTROM INC,Nordstrom
+K,1996-01-02,2025-12-11,55067@1996-01-02,ok,name_lookup,1.0,True,KELLANOVA,Kellanova
+KDP,2008-10-07,2018-07-02,1418135@2008-10-07,ok,sec_current,1.0,True,Keurig Dr Pepper Inc.,Dr Pepper Snapple Group; Keurig Dr Pepper
+KDP,2022-06-21,,1418135@2022-06-21,ok,wiki_current,1.0,True,Keurig Dr Pepper Inc.,Dr Pepper Snapple Group; Keurig Dr Pepper
+KEY,1996-01-02,,91576@1996-01-02,ok,wiki_current,1.0,True,KEYCORP /NEW/,KeyCorp
+KEYS,2018-11-06,,1601046@2018-11-06,ok,wiki_current,1.0,True,"Keysight Technologies, Inc.",Keysight; Keysight Technologies
+KHC,2015-07-06,,1637459@2015-07-06,ok,wiki_current,1.0,True,Kraft Heinz Co,Kraft Heinz
+KIM,2006-04-03,,879101@2006-04-03,ok,wiki_current,1.0,True,KIMCO REALTY CORP,Kimco Realty
+KKR,2024-06-24,,1404912@2024-06-24,ok,wiki_current,1.0,True,KKR & Co. Inc.,KKR; KKR & Co.
+KLAC,1997-09-15,,319201@1997-09-15,ok,wiki_current,1.0,True,KLA CORP,KLA Corporation
+KMB,1996-01-02,,55785@1996-01-02,ok,wiki_current,1.0,True,KIMBERLY CLARK CORP,Kimberly-Clark
+KMI,2012-05-25,,1506307@2012-05-25,ok,wiki_current,1.0,True,"KINDER MORGAN, INC.",Kinder Morgan
+KMX,2010-06-28,2025-10-31,1170010@2010-06-28,ok,sec_current,1.0,True,CARMAX INC,CarMax
+KO,1996-01-02,,21344@1996-01-02,ok,wiki_current,1.0,True,COCA COLA CO,Coca-Cola Company (The)
+KORS,2013-11-13,2018-09-19,1530721@2013-11-13,ok,name_hint,1.0,True,Capri Holdings Ltd,Capri Holdings; Michael Kors; Michael Kors Holdings
+KR,1996-01-02,,56873@1996-01-02,ok,wiki_current,1.0,True,KROGER CO,Kroger
+KRFT,2012-10-02,2015-07-06,1545158@2012-10-02,ok,name_lookup,1.0,True,"Kraft Foods Group, Inc.",Kraft Foods
+KSS,1998-08-14,2020-09-21,885639@1998-08-14,ok,sec_current,1.0,True,KOHLS Corp,Kohl's
+KSU,2013-05-24,2021-12-14,54480@2013-05-24,ok,name_lookup,1.0,True,KANSAS CITY SOUTHERN,Kansas City Southern
+KVUE,2023-08-25,,1944048@2023-08-25,ok,name_lookup,1.0,True,Kenvue Inc.,Kenvue
+L,1996-01-02,,60086@1996-01-02,ok,wiki_current,1.0,True,LOEWS CORP,Loews Corporation
+LB,1996-01-02,2021-08-03,701985@1996-01-02,ok,rename_chain,1.0,True,"Bath & Body Works, Inc.","Bath & Body Works, Inc."
+LDOS,2019-08-09,,1336920@2019-08-09,ok,wiki_current,1.0,True,"Leidos Holdings, Inc.",Leidos
+LEG,1999-10-18,2021-12-20,58492@1999-10-18,ok,name_lookup,1.0,True,LEGGETT & PLATT INC,Leggett & Platt
+LEN,2005-10-04,,920760@2005-10-04,ok,wiki_current,1.0,True,LENNAR CORP /NEW/,Lennar
+LH,2004-11-01,,920148@2004-11-01,ok,wiki_current,1.0,True,LABCORP HOLDINGS INC.,Labcorp
+LHX,2019-06-01,,202058@2019-06-01,ok,wiki_current,1.0,True,"L3HARRIS TECHNOLOGIES, INC. /DE/",L3Harris
+LII,2024-12-23,,1069202@2024-12-23,ok,wiki_current,1.0,True,LENNOX INTERNATIONAL INC,Lennox International
+LIN,2018-11-06,,1707925@2018-11-06,ok,wiki_current,1.0,True,LINDE PLC,Linde plc
+LKQ,2016-05-23,2025-12-22,1065696@2016-05-23,ok,sec_current,1.0,True,LKQ CORP,LKQ Corporation
+LLL,2004-12-01,2019-07-01,1039101@2004-12-01,ok,name_lookup,1.0,True,"L3 TECHNOLOGIES, INC.",L3 Technologies
+LLTC,2000-04-03,2017-03-13,791907@2000-04-03,ok,name_lookup,1.0,True,LINEAR TECHNOLOGY CORP /CA/,Linear Technology
+LLY,1996-01-02,,59478@1996-01-02,ok,wiki_current,1.0,True,ELI LILLY & Co,Lilly (Eli)
+LM,2006-04-24,2016-12-02,704051@2006-04-24,ok,name_lookup,1.0,True,"LEGG MASON, INC.",Legg Mason
+LMT,1996-01-02,,936468@1996-01-02,ok,wiki_current,1.0,True,LOCKHEED MARTIN CORP,Lockheed Martin
+LNC,1996-01-02,2023-09-18,59558@1996-01-02,ok,sec_current,1.0,True,LINCOLN NATIONAL CORP,Lincoln National Corporation
+LNT,2016-07-01,,352541@2016-07-01,ok,wiki_current,1.0,True,ALLIANT ENERGY CORP,Alliant Energy; Alliant Energy Corp
+LO,2008-06-11,2015-06-12,1604778@2008-06-11,ok,rename_chain,1.0,True,"Qorvo, Inc.",Lorillard Tobacco Company; Qorvo
+LOW,1996-01-02,,60667@1996-01-02,ok,wiki_current,1.0,True,LOWES COMPANIES INC,Lowe's
+LRCX,2012-06-05,,707549@2012-06-05,ok,wiki_current,1.0,True,LAM RESEARCH CORP,Lam Research
+LULU,2023-10-18,,1397187@2023-10-18,ok,wiki_current,1.0,True,lululemon athletica inc.,Lululemon Athletica
+LUMN,2020-09-18,2023-03-20,18926@2020-09-18,ok,sec_current,1.0,True,"Lumen Technologies, Inc.",Lumen Technologies
+LUV,1996-01-02,,92380@1996-01-02,ok,wiki_current,1.0,True,SOUTHWEST AIRLINES CO,Southwest Airlines
+LVLT,2014-11-05,2017-10-13,794323@2014-11-05,ok,name_lookup,1.0,True,"Level 3 Parent, LLC",Level 3 Communications
+LVS,2019-10-03,,1300514@2019-10-03,ok,wiki_current,1.0,True,LAS VEGAS SANDS CORP,Las Vegas Sands
+LW,2018-12-03,2026-03-23,1679273@2018-12-03,ok,sec_current,1.0,True,"Lamb Weston Holdings, Inc.",Lamb Weston
+LYB,2012-09-05,,1489393@2012-09-05,ok,wiki_current,1.0,True,LyondellBasell Industries N.V.,LyondellBasell
+LYV,2019-12-23,,1335258@2019-12-23,ok,wiki_current,1.0,True,"Live Nation Entertainment, Inc.",Live Nation Entertainment
+M,1996-01-02,2020-04-06,794367@1996-01-02,ok,sec_current,1.0,True,"Macy's, Inc.",Macy's
+MA,2008-07-18,,1141391@2008-07-18,ok,wiki_current,1.0,True,Mastercard Inc,Mastercard
+MAA,2016-12-02,,912595@2016-12-02,ok,wiki_current,1.0,True,MID AMERICA APARTMENT COMMUNITIES INC.,Mid-America Apartment Communities; Mid-America Apartments
+MAC,2013-05-09,2019-12-23,912242@2013-05-09,ok,sec_current,1.0,True,MACERICH CO,Macerich
+MAR,1998-05-21,,1048286@1998-05-21,ok,wiki_current,1.0,True,MARRIOTT INTERNATIONAL INC /MD/,Marriott International
+MAS,1996-01-02,,62996@1996-01-02,ok,wiki_current,1.0,True,MASCO CORP /DE/,Masco
+MAT,1996-01-02,2019-06-07,63276@1996-01-02,ok,sec_current,1.0,True,MATTEL INC /DE/,Mattel
+MCD,1996-01-02,,63908@1996-01-02,ok,wiki_current,1.0,True,MCDONALDS CORP,McDonald's
+MCHP,2007-09-07,,827054@2007-09-07,ok,wiki_current,1.0,True,MICROCHIP TECHNOLOGY INC,Microchip Technology
+MCK,1999-01-13,,927653@1999-01-13,ok,wiki_current,1.0,True,MCKESSON CORP,McKesson
+MCO,1996-01-02,,1059556@1996-01-02,ok,wiki_current,1.0,True,MOODYS CORP /DE/,Moody's Corporation
+MDLZ,2007-04-02,,1103982@2007-04-02,ok,wiki_current,1.0,True,"Mondelez International, Inc.",Mondelez; Mondelez International
+MDT,1996-01-02,,1613103@1996-01-02,ok,wiki_current,1.0,True,Medtronic plc,Medtronic
+MET,2000-12-11,,1099219@2000-12-11,ok,wiki_current,1.0,True,METLIFE INC,MetLife
+META,2022-06-09,,1326801@2022-06-09,ok,wiki_current,1.0,True,"Meta Platforms, Inc.",Meta Platforms
+MGM,2017-07-26,,789570@2017-07-26,ok,wiki_current,1.0,True,MGM Resorts International,MGM Resorts; MGM Resorts International
+MHK,2013-12-23,2025-12-22,851968@2013-12-23,ok,sec_current,1.0,True,MOHAWK INDUSTRIES INC,Mohawk Industries
+MJN,2009-12-21,2017-06-15,1452575@2009-12-21,ok,name_lookup,1.0,True,Mead Johnson Nutrition Co,Mead Johnson; Mead Johnson Nutrition
+MKC,2003-03-21,,63754@2003-03-21,ok,wiki_current,1.0,True,MCCORMICK & CO INC,McCormick & Company
+MKTX,2019-07-01,2025-09-22,1278021@2019-07-01,ok,sec_current,1.0,True,MARKETAXESS HOLDINGS INC,MarketAxess
+MLM,2014-07-02,,916076@2014-07-02,ok,wiki_current,1.0,True,MARTIN MARIETTA MATERIALS INC,Martin Marietta; Martin Marietta Materials
+MMC,1996-01-02,2026-01-14,62709@1996-01-02,ok,name_hint,1.0,True,"MARSH & MCLENNAN COMPANIES, INC.",Marsh & McLennan
+MMM,1996-01-02,,66740@1996-01-02,ok,wiki_current,1.0,True,3M CO,3M
+MNK,2014-08-19,2017-07-26,1567892@2014-08-19,ok,name_lookup,1.0,True,Keenova Therapeutics plc,Mallinckrodt
+MNST,2012-06-29,,865752@2012-06-29,ok,wiki_current,1.0,True,Monster Beverage Corp,Monster Beverage
+MO,1996-01-02,,764180@1996-01-02,ok,wiki_current,1.0,True,"ALTRIA GROUP, INC.",Altria
+MOH,2022-03-02,2026-03-23,1179929@2022-03-02,ok,sec_current,1.0,True,"MOLINA HEALTHCARE, INC.",Molina Healthcare
+MON,2002-08-14,2018-06-07,1110783@2002-08-14,ok,name_lookup,1.0,True,MONSANTO CO /NEW/,Monsanto
+MOS,2011-09-26,,1285785@2011-09-26,ok,wiki_current,1.0,True,MOSAIC CO,Mosaic Company (The); The Mosaic Company
+MPC,2011-07-01,,1510295@2011-07-01,ok,wiki_current,1.0,True,Marathon Petroleum Corp,Marathon Oil; Marathon Petroleum
+MPWR,2021-02-12,,1280452@2021-02-12,ok,wiki_current,1.0,True,"MONOLITHIC POWER SYSTEMS, INC.",Monolithic Power Systems
+MRK,1996-01-02,,310158@1996-01-02,ok,wiki_current,1.0,True,"Merck & Co., Inc.",Merck & Co.
+MRNA,2021-07-21,,1682852@2021-07-21,ok,wiki_current,1.0,True,"Moderna, Inc.",Moderna
+MRO,1996-01-02,2024-11-26,101778@1996-01-02,ok,name_lookup,1.0,True,MARATHON OIL CORP,Marathon Oil
+MS,1996-01-02,,895421@1996-01-02,ok,wiki_current,1.0,True,MORGAN STANLEY,Morgan Stanley
+MSCI,2018-04-04,,1408198@2018-04-04,ok,wiki_current,1.0,True,MSCI Inc.,MSCI
+MSFT,1996-01-02,,789019@1996-01-02,ok,wiki_current,1.0,True,MICROSOFT CORP,Microsoft
+MSI,1996-01-02,,68505@1996-01-02,ok,wiki_current,1.0,True,"Motorola Solutions, Inc.",Motorola Solutions
+MTB,2004-02-27,,36270@2004-02-27,ok,wiki_current,1.0,True,M&T BANK CORP,M&T Bank
+MTCH,2021-09-20,2026-03-23,891103@2021-09-20,ok,sec_current,1.0,True,"Match Group, Inc.",Match Group
+MTD,2016-09-06,,1037646@2016-09-06,ok,wiki_current,1.0,True,METTLER TOLEDO INTERNATIONAL INC/,Mettler Toledo
+MU,1996-01-02,,723125@1996-01-02,ok,wiki_current,1.0,True,MICRON TECHNOLOGY INC,Micron Technology
+MUR,2005-08-15,2017-07-26,717423@2005-08-15,ok,sec_current,1.0,True,MURPHY OIL CORP,Murphy Oil
+MWV,1996-01-02,2015-07-02,1159297@1996-01-02,ok,name_hint,1.0,True,MEADWESTVACO Corp,MeadWestvaco
+MXIM,2018-12-03,2021-08-30,743316@2018-12-03,ok,name_lookup,1.0,True,MAXIM INTEGRATED PRODUCTS INC,Maxim Integrated; Maxim Integrated Products
+MYL,2004-04-23,2020-11-17,1623613@2004-04-23,ok,name_hint,0.96,True,Mylan II B.V.,Mylan
+NAVI,2014-05-01,2018-06-05,1593538@2014-05-01,ok,name_lookup,1.0,True,Navient LLC,Navient
+NBL,2007-10-08,2020-10-12,72207@2007-10-08,ok,name_lookup,1.0,True,NOBLE ENERGY INC,Noble Energy
+NBR,2000-10-18,2015-03-23,1163739@2000-10-18,ok,sec_current,1.0,True,NABORS INDUSTRIES LTD,Nabors Industries
+NCLH,2017-10-13,,1513761@2017-10-13,ok,wiki_current,1.0,True,Norwegian Cruise Line Holdings Ltd.,Norwegian Cruise Line Holdings
+NDAQ,2008-10-22,,1120193@2008-10-22,ok,wiki_current,1.0,True,"NASDAQ, INC.","Nasdaq, Inc."
+NDSN,2022-02-15,,72331@2022-02-15,ok,wiki_current,1.0,True,NORDSON CORP,Nordson Corporation
+NE,2011-01-18,2015-07-20,1169055@2011-01-18,ok,name_lookup,1.0,True,Noble Finance Co,Noble Corporation
+NEE,1996-01-02,,753308@1996-01-02,ok,wiki_current,1.0,True,NEXTERA ENERGY INC,NextEra Energy
+NEM,1996-01-02,,1164727@1996-01-02,ok,wiki_current,1.0,True,NEWMONT Corp /DE/,Newmont
+NFLX,2010-12-20,,1065280@2010-12-20,ok,wiki_current,1.0,True,NETFLIX INC,Netflix
+NFX,2010-12-20,2019-02-15,912750@2010-12-20,ok,name_lookup,1.0,True,NEWFIELD EXPLORATION CO /DE/,Newfield Exploration
+NI,2000-11-02,,1111711@2000-11-02,ok,wiki_current,1.0,True,NISOURCE INC.,NiSource
+NKE,1996-01-02,,320187@1996-01-02,ok,wiki_current,1.0,True,"NIKE, Inc.","Nike, Inc."
+NKTR,2018-03-19,2019-10-03,906709@2018-03-19,ok,sec_current,1.0,True,NEKTAR THERAPEUTICS,Nektar Therapeutics
+NLOK,2019-11-05,2022-11-08,849399@2019-11-05,ok,rename_chain,1.0,True,Gen Digital Inc.,Gen Digital
+NLSN,2013-07-09,2022-10-12,1492633@2013-07-09,ok,name_lookup,1.0,True,Nielsen Holdings plc,Nielsen Holdings
+NOC,1996-01-02,,1133421@1996-01-02,ok,wiki_current,1.0,True,NORTHROP GRUMMAN CORP /DE/,Northrop Grumman
+NOV,2005-03-14,2021-09-20,1021860@2005-03-14,ok,sec_current,1.0,True,NOV Inc.,Nov
+NOW,2019-11-21,,1373715@2019-11-21,ok,wiki_current,1.0,True,"ServiceNow, Inc.",ServiceNow
+NRG,2010-01-29,,1013871@2010-01-29,ok,wiki_current,1.0,True,"NRG ENERGY, INC.",NRG Energy
+NSC,1996-01-02,,702165@1996-01-02,ok,wiki_current,1.0,True,NORFOLK SOUTHERN CORP,Norfolk Southern
+NTAP,1999-06-25,,1002047@1999-06-25,ok,wiki_current,1.0,True,"NetApp, Inc.",NetApp
+NTRS,1998-01-30,,73124@1998-01-30,ok,wiki_current,1.0,True,NORTHERN TRUST CORP,Northern Trust
+NUE,1996-01-02,,73309@1996-01-02,ok,wiki_current,1.0,True,NUCOR CORP,Nucor
+NVDA,2001-11-30,,1045810@2001-11-30,ok,wiki_current,1.0,True,NVIDIA CORP,Nvidia
+NVR,2019-09-26,,906163@2019-09-26,ok,wiki_current,1.0,True,NVR INC,"NVR; NVR, Inc."
+NWL,1996-01-02,2023-09-18,814453@1996-01-02,ok,sec_current,1.0,True,NEWELL BRANDS INC.,Newell Brands
+NWS,2015-09-21,,1564708@2015-09-21,ok,wiki_current,1.0,True,NEWS CORP,News Corp (Class B); News Corporation Class B
+NWSA,2013-07-01,,1564708@2013-07-01,ok,wiki_current,1.0,True,NEWS CORP,21st Century Fox; News Corp (Class A)
+NXPI,2021-03-22,,1413447@2021-03-22,ok,wiki_current,1.0,True,NXP Semiconductors N.V.,NXP; NXP Semiconductors
+O,2015-04-07,,726728@2015-04-07,ok,wiki_current,1.0,True,REALTY INCOME CORP,Realty Income; Realty Income Corporation
+ODFL,2019-12-09,,878927@2019-12-09,ok,wiki_current,1.0,True,"OLD DOMINION FREIGHT LINE, INC.",Old Dominion; Old Dominion Freight Line
+OGN,2021-06-04,2023-10-18,1821825@2021-06-04,ok,sec_current,1.0,True,Organon & Co.,Organon & Co.
+OI,2009-01-02,2016-12-02,812074@2009-01-02,ok,sec_current,1.0,True,"O-I Glass, Inc. /DE/",Owens-Illinois
+OKE,2010-03-15,,1039684@2010-03-15,ok,wiki_current,1.0,True,ONEOK INC /NEW/,Oneok
+OMC,1997-12-24,,29989@1997-12-24,ok,wiki_current,1.0,True,OMNICOM GROUP INC.,Omnicom Group
+ON,2022-06-21,,1097864@2022-06-21,ok,wiki_current,1.0,True,ON SEMICONDUCTOR CORP,ON Semiconductor
+ORCL,1996-01-02,,1341439@1996-01-02,ok,wiki_current,1.0,True,ORACLE CORP,Oracle Corporation
+ORLY,2009-03-27,,898173@2009-03-27,ok,wiki_current,1.0,True,O REILLY AUTOMOTIVE INC,O'Reilly Automotive
+OTIS,2020-04-03,,1781335@2020-04-03,ok,wiki_current,1.0,True,Otis Worldwide Corp,Otis Worldwide
+OXY,1996-01-02,,797468@1996-01-02,ok,wiki_current,1.0,True,OCCIDENTAL PETROLEUM CORP /DE/,Occidental Petroleum
+PANW,2023-06-20,,1327567@2023-06-20,ok,wiki_current,1.0,True,Palo Alto Networks Inc,Palo Alto Networks
+PARA,2022-02-17,2025-08-08,813828@2022-02-17,ok,name_hint,1.0,True,Paramount Global,Paramount Global
+PAYC,2020-01-28,2026-03-23,1590955@2020-01-28,ok,sec_current,1.0,True,"Paycom Software, Inc.",Paycom
+PAYX,1998-10-01,,723531@1998-10-01,ok,wiki_current,1.0,True,PAYCHEX INC,Paychex
+PBCT,2008-11-13,2022-04-04,1378946@2008-11-13,ok,name_lookup,1.0,True,"People's United Financial, Inc.",People's United Financial
+PBI,1996-01-02,2017-03-01,78814@1996-01-02,ok,sec_current,1.0,True,PITNEY BOWES INC /DE/,Pitney Bowes
+PCAR,1996-01-02,,75362@1996-01-02,ok,wiki_current,1.0,True,PACCAR INC,Paccar
+PCG,1996-01-02,2019-01-18,1004980@1996-01-02,ok,sec_current,1.0,True,PG&E Corp,PG&E; PG&E Corporation; Pacific Gas & Electric Company
+PCG,2022-10-03,,1004980@2022-10-03,ok,wiki_current,1.0,True,PG&E Corp,PG&E; PG&E Corporation; Pacific Gas & Electric Company
+PCL,2002-01-17,2016-02-22,849213@2002-01-17,ok,name_lookup,1.0,True,PLUM CREEK TIMBER CO INC,Plum Creek Timber
+PCP,2007-06-01,2016-02-01,79958@2007-06-01,ok,name_lookup,1.0,True,PRECISION CASTPARTS CORP,Precision Castparts Corporation
+PDCO,2005-10-11,2018-03-19,891024@2005-10-11,ok,name_lookup,1.0,True,"PATTERSON COMPANIES, INC.",Patterson Companies
+PEAK,2019-11-05,2024-03-04,765880@2019-11-05,ok,rename_chain,1.0,True,"HEALTHPEAK PROPERTIES, INC.",Healthpeak Properties
+PEG,1996-01-02,,788784@1996-01-02,ok,wiki_current,1.0,True,PUBLIC SERVICE ENTERPRISE GROUP INC,Public Service Enterprise Group
+PENN,2021-03-22,2022-09-19,921738@2021-03-22,ok,sec_current,1.0,True,"PENN Entertainment, Inc.",Penn Entertainment; Penn National Gaming
+PEP,1996-01-02,,77476@1996-01-02,ok,wiki_current,1.0,True,PEPSICO INC,PepsiCo
+PETM,2012-10-05,2015-03-12,863157@2012-10-05,ok,name_lookup,1.0,True,PETSMART INC,PetSmart
+PFE,1996-01-02,,78003@1996-01-02,ok,wiki_current,1.0,True,PFIZER INC,Pfizer
+PFG,2002-07-22,,1126328@2002-07-22,ok,wiki_current,1.0,True,PRINCIPAL FINANCIAL GROUP INC,Principal Financial Group
+PG,1996-01-02,,80424@1996-01-02,ok,wiki_current,1.0,True,PROCTER & GAMBLE Co,Procter & Gamble
+PGR,1997-08-04,,80661@1997-08-04,ok,wiki_current,1.0,True,PROGRESSIVE CORP/OH/,Progressive Corporation
+PH,1996-01-02,,76334@1996-01-02,ok,wiki_current,1.0,True,Parker-Hannifin Corp,Parker Hannifin
+PHM,1996-01-02,,822416@1996-01-02,ok,wiki_current,1.0,True,PULTEGROUP INC/MI/,PulteGroup
+PKG,2017-07-26,,75677@2017-07-26,ok,wiki_current,1.0,True,PACKAGING CORP OF AMERICA,Packaging Corporation of America
+PKI,1996-01-02,2023-05-16,31791@1996-01-02,ok,rename_chain,1.0,True,"REVVITY, INC.",Revvity
+PLD,2003-07-17,,1045609@2003-07-17,ok,wiki_current,1.0,True,"Prologis, Inc.",Prologis
+PLL,1996-01-02,2015-08-31,75829@1996-01-02,ok,name_lookup,1.0,True,PALL CORP,Pall Corporation
+PLTR,2024-09-23,,1321655@2024-09-23,ok,wiki_current,1.0,True,Palantir Technologies Inc.,Palantir Technologies
+PM,2008-03-31,,1413329@2008-03-31,ok,wiki_current,1.0,True,Philip Morris International Inc.,Philip Morris International
+PNC,1996-01-02,,713676@1996-01-02,ok,wiki_current,1.0,True,"PNC FINANCIAL SERVICES GROUP, INC.",PNC Financial Services
+PNR,2012-10-01,,77360@2012-10-01,ok,wiki_current,1.0,True,PENTAIR plc,Pentair
+PNW,1999-10-04,,764622@1999-10-04,ok,wiki_current,1.0,True,PINNACLE WEST CAPITAL CORP,Pinnacle West Capital
+PODD,2023-03-15,,1145197@2023-03-15,ok,wiki_current,1.0,True,INSULET CORP,Insulet; Insulet Corporation
+POM,2007-11-09,2016-03-24,1135971@2007-11-09,ok,name_lookup,1.0,True,PEPCO HOLDINGS LLC,Pepco Holdings
+POOL,2020-10-07,2026-06-22,945841@2020-10-07,ok,sec_current,1.0,True,POOL CORP,Pool Corporation
+PPG,1996-01-02,,79879@1996-01-02,ok,wiki_current,1.0,True,PPG INDUSTRIES INC,PPG Industries
+PPL,1996-01-02,,922224@1996-01-02,ok,wiki_current,1.0,True,PPL Corp,PPL Corporation
+PRGO,2011-12-19,2021-09-20,1585364@2011-12-19,ok,sec_current,1.0,True,PERRIGO Co plc,Perrigo
+PRU,2002-07-22,,1137774@2002-07-22,ok,wiki_current,1.0,True,PRUDENTIAL FINANCIAL INC,Prudential Financial
+PSA,2005-08-19,,1393311@2005-08-19,ok,wiki_current,1.0,True,Public Storage,Public Storage
+PSKY,2025-08-08,,2041610@2025-08-08,ok,name_hint,1.0,True,Skydance Corp,Paramount Skydance
+PSX,2012-05-01,,1534701@2012-05-01,ok,wiki_current,1.0,True,Phillips 66,Phillips 66
+PTC,2021-04-20,,857005@2021-04-20,ok,wiki_current,1.0,True,PTC INC.,PTC; PTC Inc.
+PVH,2013-02-14,2022-09-19,78239@2013-02-14,ok,sec_current,1.0,True,PVH CORP. /DE/,PVH
+PWR,2009-07-01,,1050915@2009-07-01,ok,wiki_current,1.0,True,"QUANTA SERVICES, INC.",Quanta Services
+PX,1996-01-02,2018-10-31,884905@1996-01-02,ok,name_hint,1.0,True,LINDE INC,Praxair
+PXD,2008-09-24,2024-05-08,1038357@2008-09-24,ok,name_lookup,1.0,True,PIONEER NATURAL RESOURCES CO,Pioneer Natural Resources
+PYPL,2015-07-20,,1633917@2015-07-20,ok,wiki_current,1.0,True,"PayPal Holdings, Inc.",PayPal
+Q,2025-11-03,,2058873@2025-11-03,ok,wiki_current,1.0,True,"Qnity Electronics, Inc.",Qnity Electronics; QuintilesIMS; Qwest Communications
+QCOM,1999-07-22,,804328@1999-07-22,ok,wiki_current,1.0,True,QUALCOMM INC/DE,Qualcomm
+QEP,2010-07-01,2015-07-01,1108827@2010-07-01,ok,name_lookup,1.0,True,"QEP RESOURCES, INC.",QEP Resources
+QRVO,2015-06-12,2024-12-23,1604778@2015-06-12,ok,name_lookup,1.0,True,"Qorvo, Inc.",Qorvo
+R,1996-01-02,2017-06-19,85961@1996-01-02,ok,sec_current,1.0,True,RYDER SYSTEM INC,Ryder System
+RAI,2002-09-04,2017-07-25,1275283@2002-09-04,ok,name_lookup,1.0,True,REYNOLDS AMERICAN INC,Reynolds American
+RCL,2014-12-05,,884887@2014-12-05,ok,wiki_current,1.0,True,ROYAL CARIBBEAN CRUISES LTD,Royal Caribbean Cruises; Royal Caribbean Group
+RE,2017-06-19,2023-07-10,1095073@2017-06-19,ok,name_lookup,1.0,True,"EVEREST GROUP, LTD.",Everest Re
+REG,2017-03-02,,910606@2017-03-02,ok,wiki_current,1.0,True,REGENCY CENTERS CORP,Regency Centers
+REGN,2013-05-01,,872589@2013-05-01,ok,wiki_current,1.0,True,"REGENERON PHARMACEUTICALS, INC.",Regeneron Pharmaceuticals
+RF,1998-08-28,,1281761@1998-08-28,ok,wiki_current,1.0,True,REGIONS FINANCIAL CORP,Regions Financial Corporation
+RHI,2000-12-05,2024-06-24,315213@2000-12-05,ok,sec_current,1.0,True,ROBERT HALF INC.,Robert Half
+RHT,2009-07-27,2019-07-15,1087423@2009-07-27,ok,name_lookup,1.0,True,RED HAT INC,Red Hat
+RIG,2013-10-29,2017-07-26,1451505@2013-10-29,ok,sec_current,1.0,True,Transocean Ltd.,Transocean
+RJF,2017-03-20,,720005@2017-03-20,ok,wiki_current,1.0,True,RAYMOND JAMES FINANCIAL INC,Raymond James Financial
+RL,2007-02-02,,1037038@2007-02-02,ok,wiki_current,1.0,True,RALPH LAUREN CORP,Ralph Lauren Corporation
+RMD,2017-07-26,,943819@2017-07-26,ok,wiki_current,1.0,True,RESMED INC,ResMed
+ROK,1996-01-02,,1024478@1996-01-02,ok,wiki_current,1.0,True,"ROCKWELL AUTOMATION, INC",Rockwell Automation
+ROL,2018-10-01,,84839@2018-10-01,ok,wiki_current,1.0,True,ROLLINS INC,"Rollins; Rollins, Inc."
+ROP,2009-12-23,,882835@2009-12-23,ok,wiki_current,1.0,True,ROPER TECHNOLOGIES INC,Roper Technologies
+ROST,2009-12-21,,745732@2009-12-21,ok,wiki_current,1.0,True,"ROSS STORES, INC.",Ross Stores
+RRC,2007-12-21,2018-06-18,315852@2007-12-21,ok,sec_current,1.0,True,RANGE RESOURCES CORP,Range Resources
+RSG,2008-12-05,,1060391@2008-12-05,ok,wiki_current,1.0,True,"REPUBLIC SERVICES, INC.",Republic Services
+RTN,1996-01-02,2020-04-06,1047122@1996-01-02,ok,name_lookup,1.0,True,RAYTHEON CO/,Raytheon Company
+RTX,2020-04-03,,101829@2020-04-03,ok,wiki_current,1.0,True,RTX Corp,RTX Corporation
+RVTY,2023-05-16,,31791@2023-05-16,ok,wiki_current,1.0,True,"REVVITY, INC.",Revvity
+SBAC,2017-09-01,,1034054@2017-09-01,ok,wiki_current,1.0,True,SBA COMMUNICATIONS CORP,SBA Communications
+SBNY,2021-12-20,2023-03-15,-@2021-12-20,no_sec_data,override,,,,Signature Bank
+SBUX,2000-06-08,,829224@2000-06-08,ok,wiki_current,1.0,True,STARBUCKS CORP,Starbucks
+SCG,2009-01-02,2019-01-02,754737@2009-01-02,ok,name_lookup,1.0,True,SCANA CORP,SCANA
+SCHW,1997-06-02,,316709@1997-06-02,ok,wiki_current,1.0,True,SCHWAB CHARLES CORP,Charles Schwab Corporation
+SE,2007-01-03,2017-02-27,1373835@2007-01-03,ok,name_lookup,1.0,True,Spectra Energy Corp.,Spectra Energy
+SEDG,2021-12-20,2023-12-18,1419612@2021-12-20,ok,sec_current,1.0,True,"SOLAREDGE TECHNOLOGIES, INC.",SolarEdge
+SEE,1998-04-01,2023-12-18,1012100@1998-04-01,ok,name_lookup,1.0,True,SEALED AIR CORP/DE,Sealed Air
+SHW,1996-01-02,,89800@1996-01-02,ok,wiki_current,1.0,True,SHERWIN WILLIAMS CO,Sherwin-Williams
+SIAL,1996-01-02,2015-11-18,90185@1996-01-02,ok,name_hint,1.0,True,SIGMA ALDRICH CORP,Sigma Aldrich; Sigma-Aldrich
+SIG,2015-07-29,2018-03-19,832988@2015-07-29,ok,sec_current,1.0,True,SIGNET JEWELERS LTD,Signet Jewelers
+SIVB,2018-03-19,2023-03-15,719739@2018-03-19,ok,name_lookup,1.0,True,SVB FINANCIAL GROUP,SVB Financial Group
+SJM,2008-11-06,,91419@2008-11-06,ok,wiki_current,1.0,True,J M SMUCKER Co,J.M. Smucker Company (The)
+SLB,1996-01-02,,87347@1996-01-02,ok,wiki_current,1.0,True,SLB LIMITED/NV,Schlumberger
+SLG,2015-03-23,2021-03-22,1040971@2015-03-23,ok,sec_current,1.0,True,SL GREEN REALTY CORP,SL Green Realty
+SMCI,2024-03-18,,1375365@2024-03-18,override,override,0.889,False,"Super Micro Computer, Inc.",Supermicro
+SNA,1996-01-02,,91440@1996-01-02,ok,wiki_current,1.0,True,Snap-on Inc,Snap-on
+SNDK,2006-04-20,2016-05-12,1000180@2006-04-20,ok,name_lookup,1.0,True,SANDISK CORP,SanDisk; Sandisk
+SNDK,2025-11-28,,2023554@2025-11-28,ok,wiki_current,1.0,True,Sandisk Corp,SanDisk; Sandisk
+SNI,2008-07-01,2018-03-07,1430602@2008-07-01,ok,name_lookup,1.0,True,"Scripps Networks Interactive, Inc.",Scripps Networks Interactive
+SNPS,2017-03-16,,883241@2017-03-16,ok,wiki_current,1.0,True,SYNOPSYS INC,Synopsys
+SO,1996-01-02,,92122@1996-01-02,ok,wiki_current,1.0,True,SOUTHERN CO,Southern Company
+SOLS,2025-10-30,2025-12-22,2064953@2025-10-30,ok,sec_current,1.0,True,Solstice Advanced Materials Inc.,Solstice Advanced Materials
+SOLV,2024-04-01,,1964738@2024-04-01,ok,wiki_current,1.0,True,Solventum Corp,Solventum
+SPG,2002-06-26,,1063761@2002-06-26,ok,wiki_current,1.0,True,SIMON PROPERTY GROUP INC.,Simon Property Group
+SPGI,1996-01-02,,64040@1996-01-02,ok,wiki_current,1.0,True,S&P Global Inc.,S&P Global
+SPLS,1998-10-07,2017-09-13,791519@1998-10-07,ok,name_lookup,1.0,True,STAPLES INC,Staples
+SRCL,2008-11-19,2018-12-03,861878@2008-11-19,ok,name_lookup,1.0,True,STERICYCLE INC,Stericycle
+SRE,1998-06-29,,1032208@1998-06-29,ok,wiki_current,1.0,True,SEMPRA,Sempra
+STE,2019-12-23,,1757898@2019-12-23,ok,wiki_current,1.0,True,STERIS plc,Steris
+STI,1996-01-02,2019-12-09,750556@1996-01-02,ok,name_lookup,1.0,True,SUNTRUST BANKS INC,SunTrust Banks
+STJ,1996-01-02,2017-01-05,203077@1996-01-02,ok,name_lookup,1.0,True,"ST JUDE MEDICAL, LLC",St Jude Medical
+STLD,2022-12-22,,1022671@2022-12-22,ok,wiki_current,1.0,True,STEEL DYNAMICS INC,Steel Dynamics
+STT,1997-08-18,,93751@1997-08-18,ok,wiki_current,1.0,True,STATE STREET CORP,State Street Corporation
+STX,2012-07-02,,1137789@2012-07-02,ok,wiki_current,1.0,True,Seagate Technology Holdings plc,Seagate Technology
+STZ,2005-07-05,,16918@2005-07-05,ok,wiki_current,1.0,True,"CONSTELLATION BRANDS, INC.",Constellation Brands
+SW,2024-07-08,,2005951@2024-07-08,ok,wiki_current,1.0,True,Smurfit Westrock plc,Smurfit Westrock
+SWK,1996-01-02,,93556@1996-01-02,ok,wiki_current,1.0,True,"STANLEY BLACK & DECKER, INC.",Stanley Black & Decker
+SWKS,2015-03-12,,4127@2015-03-12,ok,wiki_current,1.0,True,"SKYWORKS SOLUTIONS, INC.",Skyworks; Skyworks Solutions
+SWN,2008-06-06,2017-04-04,7332@2008-06-06,ok,name_lookup,1.0,True,SOUTHWESTERN ENERGY CO,Southwestern Energy
+SWY,1998-11-13,2015-01-27,86144@1998-11-13,ok,name_lookup,1.0,True,SAFEWAY INC,Safeway
+SYF,2015-11-18,,1601712@2015-11-18,ok,wiki_current,1.0,True,Synchrony Financial,Synchrony Financial
+SYK,2000-12-12,,310764@2000-12-12,ok,wiki_current,1.0,True,STRYKER CORP,Stryker Corporation
+SYMC,2003-03-31,2019-11-05,849399@2003-03-31,ok,name_hint,1.0,True,Gen Digital Inc.,Symantec
+SYY,1996-01-02,,96021@1996-01-02,ok,wiki_current,1.0,True,SYSCO CORP,Sysco
+T,1996-01-02,,732717@1996-01-02,ok,wiki_current,1.0,True,AT&T INC.,AT&T; AT&T Corporation
+TAP,1996-01-02,,24545@1996-01-02,ok,sec_current,1.0,True,MOLSON COORS BEVERAGE CO,Molson Coors
+TDC,2007-10-01,2017-06-19,816761@2007-10-01,ok,sec_current,1.0,True,TERADATA CORP /DE/,Teradata
+TDG,2016-06-03,,1260221@2016-06-03,ok,wiki_current,1.0,True,TransDigm Group INC,TransDigm Group
+TDY,2020-06-22,,1094285@2020-06-22,ok,wiki_current,1.0,True,TELEDYNE TECHNOLOGIES INC,Teledyne; Teledyne Technologies
+TE,2001-10-10,2016-07-01,350563@2001-10-10,ok,name_lookup,1.0,True,TECO ENERGY INC,TECO Energy
+TECH,2021-08-30,,842023@2021-08-30,ok,wiki_current,1.0,True,BIO-TECHNE Corp,Bio-Techne
+TEG,2007-02-22,2015-06-30,916863@2007-02-22,ok,name_lookup,1.0,True,"INTEGRYS HOLDING, INC.",Integrys Energy Group
+TEL,2011-10-17,,1385157@2011-10-17,ok,wiki_current,1.0,True,TE Connectivity plc,TE Connectivity
+TER,2020-09-21,,97210@2020-09-21,ok,wiki_current,1.0,True,"TERADYNE, INC",Teradyne
+TFC,2019-12-09,,92230@2019-12-09,ok,wiki_current,1.0,True,TRUIST FINANCIAL CORP,Truist Financial
+TFX,2019-01-18,2025-03-24,96943@2019-01-18,ok,sec_current,1.0,True,TELEFLEX INC,Teleflex
+TGNA,1996-01-02,2017-06-02,39899@1996-01-02,ok,name_lookup,1.0,True,TEGNA INC,Tegna
+TGT,1996-01-02,,27419@1996-01-02,ok,wiki_current,1.0,True,TARGET CORP,Target Corporation
+THC,1996-01-02,2016-04-18,70318@1996-01-02,ok,sec_current,1.0,True,TENET HEALTHCARE CORP,Tenet Healthcare
+TIF,2000-06-21,2021-01-07,98246@2000-06-21,ok,name_lookup,1.0,True,TIFFANY & CO,Tiffany & Co
+TJX,1996-01-02,,109198@1996-01-02,ok,wiki_current,1.0,True,TJX COMPANIES INC /DE/,TJX Companies
+TKO,2025-03-24,,1973266@2025-03-24,ok,wiki_current,1.0,True,"TKO Group Holdings, Inc.",TKO Group Holdings
+TMK,1996-01-02,2019-08-08,320335@1996-01-02,ok,rename_chain,1.0,True,GLOBE LIFE INC.,Globe Life
+TMO,1997-01-02,,97745@1997-01-02,ok,wiki_current,1.0,True,THERMO FISHER SCIENTIFIC INC.,Thermo Fisher Scientific
+TMUS,2019-07-15,,1283699@2019-07-15,ok,wiki_current,1.0,True,"T-Mobile US, Inc.",T-Mobile US
+TPL,2024-11-26,,1811074@2024-11-26,ok,wiki_current,1.0,True,Texas Pacific Land Corp,Texas Pacific Land Corporation
+TPR,2004-09-01,,1116132@2004-09-01,ok,wiki_current,1.0,True,"TAPESTRY, INC.","Tapestry, Inc."
+TRGP,2022-10-12,,1389170@2022-10-12,ok,wiki_current,1.0,True,Targa Resources Corp.,Targa Resources
+TRIP,2011-12-21,2019-12-23,1526520@2011-12-21,ok,sec_current,1.0,True,"TripAdvisor, Inc.",TripAdvisor
+TRMB,2021-01-21,,864749@2021-01-21,ok,wiki_current,0.952,True,TRIMBLE INC.,Trimble; Trimble Inc.
+TROW,1999-10-13,,1113169@1999-10-13,ok,wiki_current,1.0,True,PRICE T ROWE GROUP INC,T. Rowe Price
+TRV,1996-01-02,,86312@1996-01-02,ok,wiki_current,1.0,True,"TRAVELERS COMPANIES, INC.",Travelers Companies (The)
+TSCO,2014-01-24,,916365@2014-01-24,ok,wiki_current,1.0,True,TRACTOR SUPPLY CO /DE/,Tractor Supply
+TSLA,2020-12-21,,1318605@2020-12-21,ok,wiki_current,1.0,True,"Tesla, Inc.","Tesla; Tesla, Inc."
+TSN,2005-08-11,,100493@2005-08-11,ok,wiki_current,1.0,True,"TYSON FOODS, INC.",Tyson Foods
+TSS,2008-01-02,2019-09-23,721683@2008-01-02,ok,name_hint,1.0,True,TOTAL SYSTEM SERVICES INC,TSYS; Total System Services
+TT,2020-03-03,,1466258@2020-03-03,ok,wiki_current,1.0,True,Trane Technologies plc,Trane Technologies
+TTD,2025-07-18,,1671933@2025-07-18,ok,sec_current,1.0,True,"Trade Desk, Inc.",The Trade Desk
+TTWO,2018-03-19,,946581@2018-03-19,ok,wiki_current,1.0,True,TAKE TWO INTERACTIVE SOFTWARE INC,Take-Two Interactive
+TWC,2009-03-30,2016-05-18,1377013@2009-03-30,ok,name_lookup,1.0,True,"SPECTRUM MANAGEMENT HOLDING COMPANY, LLC",Time Warner Cable
+TWTR,2018-06-07,2022-11-01,1418091@2018-06-07,ok,name_lookup,1.0,True,"TWITTER, INC.",Twitter
+TWX,1996-01-02,2018-06-15,1105705@1996-01-02,ok,name_lookup,1.0,True,"WARNER MEDIA, LLC",Time Warner
+TXN,1996-01-02,,97476@1996-01-02,ok,wiki_current,1.0,True,TEXAS INSTRUMENTS INC,Texas Instruments
+TXT,1996-01-02,,217346@1996-01-02,ok,wiki_current,1.0,True,TEXTRON INC,Textron
+TYL,2020-06-22,,860731@2020-06-22,ok,wiki_current,1.0,True,TYLER TECHNOLOGIES INC,Tyler Technologies
+UA,2016-04-08,2022-06-21,1336917@2016-04-08,ok,sec_current,1.0,True,"Under Armour, Inc.",Under Armour; Under Armour (Class C)
+UAA,2014-05-01,2022-06-21,1336917@2014-05-01,ok,sec_current,1.0,True,"Under Armour, Inc.",Under Armour (Class A)
+UAL,2015-09-03,,100517@2015-09-03,ok,wiki_current,1.0,True,"United Airlines Holdings, Inc.",United Airlines Holdings; United Continental Holdings
+UBER,2023-12-18,,1543151@2023-12-18,ok,wiki_current,1.0,True,"Uber Technologies, Inc",Uber
+UDR,2016-03-07,,74208@2016-03-07,ok,wiki_current,1.0,True,"UDR, Inc.","UDR; UDR, Inc."
+UHS,2014-09-22,,352915@2014-09-22,ok,wiki_current,1.0,True,UNIVERSAL HEALTH SERVICES INC,Universal Health Services
+ULTA,2016-04-18,,1403568@2016-04-18,ok,wiki_current,1.0,True,"Ulta Beauty, Inc.",Ulta Beauty
+UNH,1996-01-02,,731766@1996-01-02,ok,wiki_current,1.0,True,UNITEDHEALTH GROUP INC,UnitedHealth Group
+UNM,1996-01-02,2021-09-20,5513@1996-01-02,ok,sec_current,1.0,True,Unum Group,Unum
+UNP,1996-01-02,,100885@1996-01-02,ok,wiki_current,1.0,True,UNION PACIFIC CORP,Union Pacific Corporation
+UPS,2002-07-22,,1090727@2002-07-22,ok,wiki_current,1.0,True,UNITED PARCEL SERVICE INC,United Parcel Service
+URBN,2010-02-08,2017-03-20,912615@2010-02-08,ok,sec_current,1.0,True,URBAN OUTFITTERS INC,Urban Outfitters
+URI,2014-09-22,,1067701@2014-09-22,ok,wiki_current,1.0,True,"UNITED RENTALS, INC.",United Rentals
+USB,1996-01-02,,36104@1996-01-02,ok,wiki_current,1.0,True,US BANCORP \DE\,U.S. Bancorp
+UTX,1996-01-02,2020-04-03,101829@1996-01-02,ok,rename_chain,1.0,True,RTX Corp,RTX Corporation
+V,2009-12-21,,1403161@2009-12-21,ok,wiki_current,1.0,True,VISA INC.,Visa; Visa Inc.
+VAR,2007-02-12,2021-04-20,203527@2007-02-12,ok,name_lookup,1.0,True,VARIAN MEDICAL SYSTEMS INC,Varian Medical Systems
+VFC,1996-01-02,2024-04-01,103379@1996-01-02,ok,sec_current,1.0,True,V F CORP,VF Corporation
+VIAB,2006-01-03,2019-12-05,1339947@2006-01-03,ok,name_lookup,1.0,True,Viacom Inc.,Viacom
+VIAC,2019-12-05,2022-02-17,813828@2019-12-05,ok,name_hint,1.0,True,Paramount Global,CBS Corp; ViacomCBS
+VICI,2022-06-08,,1705696@2022-06-08,ok,wiki_current,1.0,True,VICI PROPERTIES INC.,Vici Properties
+VLO,2004-04-29,,1035002@2004-04-29,ok,wiki_current,1.0,True,VALERO ENERGY CORP/TX,Valero Energy
+VLTO,2023-10-02,,1967680@2023-10-02,ok,wiki_current,1.0,True,Veralto Corp,Veralto
+VMC,1999-07-01,,1396009@1999-07-01,ok,wiki_current,1.0,True,Vulcan Materials CO,Vulcan Materials Company
+VNO,2005-08-12,2023-01-04,899689@2005-08-12,ok,sec_current,1.0,True,VORNADO REALTY TRUST,Vornado Realty Trust
+VNT,2020-10-12,2021-03-22,1786842@2020-10-12,ok,sec_current,1.0,True,Vontier Corp,Vontier
+VRSK,2015-10-08,,1442145@2015-10-08,ok,wiki_current,1.0,True,"Verisk Analytics, Inc.",Verisk Analytics
+VRSN,2006-02-01,,1014473@2006-02-01,ok,wiki_current,1.0,True,VERISIGN INC/CA,Verisign
+VRTX,2013-09-23,,875320@2013-09-23,ok,wiki_current,1.0,True,VERTEX PHARMACEUTICALS INC / MA,Vertex Pharmaceuticals
+VST,2024-05-08,,1692819@2024-05-08,ok,wiki_current,1.0,True,Vistra Corp.,Vistra; Vistra Corp.
+VTR,2009-03-04,,740260@2009-03-04,ok,wiki_current,1.0,True,"Ventas, Inc.",Ventas
+VTRS,2020-11-17,,1792044@2020-11-17,ok,wiki_current,1.0,True,Viatris Inc,Viatris
+VZ,1996-01-02,,732712@1996-01-02,ok,wiki_current,1.0,True,VERIZON COMMUNICATIONS INC,Verizon
+WAB,2019-02-27,,943452@2019-02-27,ok,wiki_current,1.0,True,WESTINGHOUSE AIR BRAKE TECHNOLOGIES CORP,Wabtec
+WAT,2002-01-02,,1000697@2002-01-02,ok,wiki_current,1.0,True,WATERS CORP /DE/,Waters Corporation
+WBA,1996-01-02,2025-08-28,1618921@1996-01-02,ok,name_lookup,1.0,True,"Walgreens Boots Alliance, Inc.",Walgreens Boots Alliance
+WBD,2022-04-11,,1437107@2022-04-11,ok,name_hint,1.0,True,"Warner Bros. Discovery, Inc.",Discovery Inc; Warner Bros Discovery; Warner Bros. Discovery
+WCG,2018-09-17,2020-01-28,1279363@2018-09-17,ok,name_lookup,1.0,True,"WELLCARE HEALTH PLANS, INC.",WellCare
+WDAY,2024-12-23,,1327811@2024-12-23,ok,wiki_current,1.0,True,"Workday, Inc.","Workday, Inc."
+WDC,2009-07-01,,106040@2009-07-01,ok,wiki_current,1.0,True,WESTERN DIGITAL CORP,Western Digital
+WEC,2008-10-31,,783325@2008-10-31,ok,wiki_current,1.0,True,"WEC ENERGY GROUP, INC.",WEC Energy Group
+WELL,2009-01-30,,766704@2009-01-30,ok,wiki_current,1.0,True,WELLTOWER INC.,Welltower
+WFC,1996-01-02,,72971@1996-01-02,ok,wiki_current,1.0,True,WELLS FARGO & COMPANY/MN,Wells Fargo
+WFM,2006-01-03,2017-08-28,865436@2006-01-03,ok,name_lookup,1.0,True,WHOLE FOODS MARKET INC,Whole Foods Market
+WHR,1996-01-02,2024-03-18,106640@1996-01-02,ok,sec_current,1.0,True,WHIRLPOOL CORP /DE/,Whirlpool Corporation
+WIN,2006-07-18,2015-04-07,1282266@2006-07-18,ok,name_hint,1.0,True,"WINDSTREAM HOLDINGS, INC.",Windstream Communications; Windstream Holdings
+WLTW,2016-01-05,2022-01-10,1140536@2016-01-05,ok,name_lookup,1.0,True,WILLIS TOWERS WATSON PLC,Willis Towers Watson
+WM,1998-07-17,,823768@1998-07-17,ok,wiki_current,1.0,True,WASTE MANAGEMENT INC,Waste Management
+WMB,1996-01-02,,107263@1996-01-02,ok,wiki_current,1.0,True,"WILLIAMS COMPANIES, INC.",Williams Companies
+WMT,1996-01-02,,104169@1996-01-02,ok,wiki_current,1.0,True,Walmart Inc.,Walmart
+WRB,2019-12-05,,11544@2019-12-05,ok,wiki_current,1.0,True,BERKLEY W R CORP,W. R. Berkley Corporation
+WRK,2015-07-02,2024-07-08,1636023@2015-07-02; 1732845@2018-11-16,ok,segmented,1.0,True,WRKCo Inc. -> WestRock Co,WestRock
+WSM,2025-03-24,,719955@2025-03-24,ok,wiki_current,1.0,True,WILLIAMS SONOMA INC,"Williams-Sonoma, Inc."
+WST,2020-05-22,,105770@2020-05-22,ok,wiki_current,1.0,True,WEST PHARMACEUTICAL SERVICES INC,West Pharmaceutical Services
+WTW,2022-01-10,,1140536@2022-01-10,ok,wiki_current,1.0,True,WILLIS TOWERS WATSON PLC,Willis Towers Watson
+WU,2006-10-02,2021-12-20,1365135@2006-10-02,ok,sec_current,1.0,True,Western Union CO,Western Union
+WY,1996-01-02,,106535@1996-01-02,ok,wiki_current,1.0,True,WEYERHAEUSER CO,Weyerhaeuser
+WYND,2006-08-01,2018-05-31,1361658@2006-08-01,ok,name_hint,1.0,True,Travel & Leisure Co.,Travel Leisure Co; Wyndham Worldwide
+WYNN,2008-11-14,,1174922@2008-11-14,ok,wiki_current,1.0,True,WYNN RESORTS LTD,Wynn Resorts
+XEC,2014-06-20,2020-03-03,1168054@2014-06-20,ok,name_lookup,1.0,True,CIMAREX ENERGY CO,Cimarex Energy
+XEL,1996-01-02,,72903@1996-01-02,ok,wiki_current,1.0,True,XCEL ENERGY INC,Xcel Energy
+XL,2001-09-04,2018-09-12,875159@2001-09-04,ok,name_lookup,1.0,True,XL GROUP LTD,XL Group
+XLNX,1999-11-08,2022-02-15,743988@1999-11-08,ok,name_lookup,1.0,True,XILINX INC,Xilinx
+XOM,1996-01-02,,34088@1996-01-02,ok,name_hint,1.0,True,EXXON MOBIL CORP,Exxon Mobil Corp; ExxonMobil
+XRAY,2008-11-14,2024-04-02,818479@2008-11-14,ok,sec_current,1.0,True,DENTSPLY SIRONA Inc.,Dentsply Sirona
+XRX,1996-01-02,2021-03-22,108772@1996-01-02,ok,name_lookup,1.0,True,XEROX CORP,Xerox
+XYL,2011-11-01,,1524472@2011-11-01,ok,wiki_current,1.0,True,Xylem Inc.,Xylem; Xylem Inc.
+XYZ,2025-07-23,,1512673@2025-07-23,ok,wiki_current,1.0,True,"Block, Inc.","Block, Inc."
+YUM,1997-10-07,,1041061@1997-10-07,ok,wiki_current,1.0,True,YUM BRANDS INC,Yum! Brands
+ZBH,2001-08-07,,1136869@2001-08-07,ok,wiki_current,1.0,True,"ZIMMER BIOMET HOLDINGS, INC.",Zimmer Biomet
+ZBRA,2019-12-23,,877212@2019-12-23,ok,wiki_current,1.0,True,ZEBRA TECHNOLOGIES CORP,Zebra Technologies
+ZION,2001-06-25,2024-03-18,109380@2001-06-25,ok,sec_current,1.0,True,"ZIONS BANCORPORATION, NATIONAL ASSOCIATION /UT/",Zions Bancorporation
+ZTS,2013-06-24,,1555280@2013-06-24,ok,wiki_current,1.0,True,Zoetis Inc.,Zoetis
