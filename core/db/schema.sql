@@ -70,3 +70,41 @@ CREATE TABLE IF NOT EXISTS index_membership (
     CHECK (end_date IS NULL OR end_date > start_date)
 );
 CREATE INDEX IF NOT EXISTS index_membership_dates_idx ON index_membership (index_name, start_date, end_date);
+
+-- Company metadata from the EDGAR submissions API.
+ALTER TABLE companies ADD COLUMN IF NOT EXISTS sic text;
+ALTER TABLE companies ADD COLUMN IF NOT EXISTS current_tickers text[];
+ALTER TABLE companies ADD COLUMN IF NOT EXISTS former_names jsonb;
+ALTER TABLE companies ADD COLUMN IF NOT EXISTS submissions_fetched_at timestamptz;
+
+-- Filing index (all forms) from the submissions API. Used to validate ticker->CIK
+-- mappings and, for 8-Ks, as the event stream.
+-- accepted_at is EDGAR's acceptanceDateTime as published; check its timezone before
+-- using it for intraday visibility.
+CREATE TABLE IF NOT EXISTS filings (
+    cik          integer NOT NULL,
+    accn         text    NOT NULL,
+    form         text    NOT NULL,
+    filed        date    NOT NULL,
+    accepted_at  timestamptz,
+    report_date  date,
+    items        text,
+    primary_doc  text,
+    PRIMARY KEY (cik, accn)
+);
+CREATE INDEX IF NOT EXISTS filings_cik_form_filed_idx ON filings (cik, form, filed);
+
+-- Which company a ticker meant during each index-membership interval. One interval
+-- can map to several CIKs in sequence (re-domiciles, merger holdcos), one row each.
+-- status: ok | name_mismatch | partial | unresolved | override | no_sec_data
+CREATE TABLE IF NOT EXISTS ticker_cik (
+    ticker            text NOT NULL,
+    start_date        date NOT NULL,
+    end_date          date,
+    membership_start  date NOT NULL,
+    cik               integer,
+    status            text NOT NULL,
+    method            text,
+    evidence          jsonb NOT NULL DEFAULT '{}',
+    PRIMARY KEY (ticker, start_date)
+);
