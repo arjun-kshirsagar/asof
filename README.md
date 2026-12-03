@@ -128,9 +128,11 @@ Tasks tagged `[human]` are not for agents.
   which all have full 2015–2025 history. Not yet tested on delisted names; T08 will
   show the coverage. Switch to a paid source (e.g. Massive) by adding one class to
   `core/prices`. `adj_close` is not point-in-time: use it for returns only.
-- [ ] **T06** Historical S&P 500 membership. deps: —
-  Load an open dataset into `index_membership(index, ticker, start_date, end_date)`.
-  Add `universe_as_of(date)`. Test with a known addition and a known removal.
+- [x] **T06** Historical S&P 500 membership in `index_membership`, plus `core.universe.universe_as_of(date)`. (ef9525a)
+  Source: fja05680/sp500 (MIT), pinned commit, 2,720 snapshots from 1996 to 2026-08.
+  Intervals are derived from the snapshots and match the dataset's start/end file
+  exactly (1,262/1,262). Tickers are as they were at the time (FB, then META);
+  mapping them to companies is T07.
 - [ ] **T07** Ticker-to-CIK mapping over time. deps: T06
   The SEC ticker map only covers current tickers. Resolve delisted and renamed
   historical members, for example via the EDGAR submissions API and former names.
