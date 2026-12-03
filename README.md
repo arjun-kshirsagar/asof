@@ -1,42 +1,249 @@
 # asof
 
-A backtester for plain-English strategies that measures its own leakage.
+A backtester for plain-English trading strategies that measures its own leakage.
 
 > Backtests of plain-English and LLM-driven strategies overstate returns.
 > Here's by how much, and here's a pipeline that doesn't.
 
-## Layout
+The same engine also runs a personal investing tool: it evaluates my own
+thesis files every day in point-in-time mode and sends a digest that usually
+says "nothing to do". It never places orders.
+
+Agents working in this repo: read [AGENTS.md](AGENTS.md) first, then take the
+next unchecked task in [Tasks](#tasks).
+
+---
+
+## What it does
+
+1. **Compile.** You describe a strategy in plain English. A multi-agent compiler
+   turns it into a validated `Strategy` spec (`core/spec.py`), or asks a
+   clarifying question when the request is ambiguous.
+2. **Backtest twice.** The same spec runs in two modes over the same data:
+   - `PIT`: a value counts only if it was filed **before** the simulated date.
+   - `NAIVE`: a period counts as known the day it ends, using today's restated
+     values. This is what most backtests do.
+3. **Measure the gap.** Four experiments, each reported with confidence intervals,
+   quantify how much each kind of leakage inflates results.
+4. **Run daily (personal layer).** Each thesis file is evaluated at today's date.
+   You get the margin of safety, kill-criteria status, and whether a price drop
+   came from lower earnings or a lower multiple. Proposals go to Telegram and
+   your approve/reject is logged. No orders are placed.
+
+## Architecture
 
 ```
-core/       PIT store, EDGAR ingester, as-of query, strategy spec   (built)
-            backtester, compiler, filing classifier                 (days 3-5)
-research/   leakage experiments -> the 3 charts
-daily/      personal layer: theses, daily runner, digest, decision log
-specs/      example strategy specs
+plain English ─► compiler: drafter → verifier → clarifier ─► Strategy spec
+                                                                  │
+EDGAR companyfacts ─► PIT Postgres store ─► metrics ─────────► backtester (NAIVE | PIT)
+daily prices, S&P 500 membership ─────────────┘                   │
+8-K filings ─► LLM classifier (labels + quoted evidence only) ────┘
+                                                                  │
+               research/: 4 leakage experiments        daily/: digest + decision log
 ```
 
-## The one rule
+```
+core/       PIT store, ingesters, as-of query, spec, metrics, backtester,
+            compiler, classifier, stats
+research/   experiments → charts and tables in research/results/
+daily/      thesis files, daily runner, digest, decision log
+specs/      example and evaluation specs
+evals/      compiler eval set, injection suite
+```
 
-`core/pit.py`: a fact is visible at date D only if it was **filed before D**.
-`Mode.NAIVE` instead treats a period as known the day it ends, with today's
-restated values. That's how most backtests work, and the gap between the two
-modes is chart #1.
+## Design rules
+
+These are invariants. Code that breaks one is wrong even if its tests pass.
+
+1. **Every fundamental read goes through `core.pit`.** The rule is
+   `filed < as_of`. EDGAR filing dates carry no time, so a value only becomes
+   visible the day after it is filed.
+2. **The LLM translates and labels. It never decides.** Compiler output is a spec
+   that a human confirms. Classifier output is a label with a verbatim quote.
+   No LLM output ever becomes an order or a position change.
+3. **Kill criteria are about the business, never about price.** The schema
+   enforces this. A falling price is never evidence that a thesis broke, and
+   never a buy signal on its own.
+4. **Valuation is plain code.** The reverse DCF and margin of safety are
+   deterministic, with no LLM.
+5. **Caps hold even when the system is confident.** These are per-name,
+   per-cluster and gross caps, a maximum number of adds, and a minimum gap
+   between adds. Correlated names (for example GOOGL and META) count as one
+   cluster.
+6. **Report results honestly.** Don't tune an experiment until it shows the
+   expected effect. A small or null result gets published as a finding.
+
+## The experiments
+
+| # | Leakage | Method | Output |
+|---|---|---|---|
+| 1 | Data timing | Same specs in `NAIVE` vs `PIT` | Return/Sharpe gap per strategy, bootstrap CI |
+| 2 | Survivorship | Current vs historical S&P 500 membership | Return gap, bootstrap CI |
+| 3 | LLM hindsight | LLM labels ~200 8-Ks with company and dates visible vs masked; compare how well each predicts next-month returns | Predictive-power gap, CI |
+| 4 | Strategy iteration (overfitting) | Compile N paraphrases/variants of one idea, pick the best in-sample, evaluate on held-out years | In-sample vs holdout Sharpe, deflated Sharpe ratio |
+
+Plus two engineering results:
+- **Compiler accuracy**, with and without the verifier agent, on the eval set.
+- **Prompt-injection robustness** of the filings classifier.
+
+## Scope
+
+- **Market:** US equities, S&P 500 (historical members), 2015–2025.
+- **Fundamentals:** SEC EDGAR companyfacts. Free, limited to 10 req/s, needs a
+  User-Agent with contact details.
+- **Events:** 8-K filings from EDGAR. No news and no social sentiment.
+- **Prices:** daily OHLCV. No tick data.
+- **Out of scope:** order execution, intraday data, options and futures,
+  social signals.
 
 ## Run
 
 ```bash
 docker compose up -d                 # Postgres 16 on :5433
 uv sync
-uv run pytest                        # as-of tests run against real Postgres
+uv run pytest                        # PIT tests run against real Postgres
 uv run python -m core.db init
-export SEC_USER_AGENT="Your Name you@example.com"   # SEC requires this
+export SEC_USER_AGENT="Your Name you@example.com"
 uv run python -m core.ingest.edgar --file data/seed_tickers.txt
 ```
 
-## Known gaps (on purpose, for later days)
+---
 
-- 10-Q cash-flow items are year-to-date. Quarterly CFO/capex and Q4 values
-  (= FY − 9M) are derived in the metrics layer, not stored.
-- `filed` is a date with no time, so visibility starts the next day (conservative).
-- The seed universe is today's large caps, which has survivorship bias. Day 2
-  switches to historical S&P 500 membership.
+## Tasks
+
+Work top to bottom. A task is ready once everything in its `deps` is checked.
+When a task is done, tick it and append the commit hash, e.g. `- [x] **T05** … (a1b2c3d)`.
+Tasks tagged `[decision]` need the human to answer something first. Stop and ask.
+Tasks tagged `[human]` are not for agents.
+
+### Foundation
+- [x] **T01** PIT Postgres schema: one row per (fact, filing), `filed` date, as-of index. (e240aa3)
+- [x] **T02** Async, rate-limited, idempotent EDGAR companyfacts ingester. (e240aa3)
+- [x] **T03** `core.pit` as-of query in `PIT` and `NAIVE` modes, with concept fallbacks and tests. (e240aa3)
+- [x] **T04** `Strategy` spec with `fair_value` and `kill_criteria` blocks; price-based kill criteria rejected. (e240aa3)
+
+### Data
+- [ ] **T05** `[decision]` Daily price ingester. deps: —
+  Price source: yfinance/Stooq (free) or Massive (paid, one month). Ask before starting.
+  `prices(ticker, date, open, high, low, close, adj_close, volume, source)`. Idempotent.
+  Record the source in this README.
+- [ ] **T06** Historical S&P 500 membership. deps: —
+  Load an open dataset into `index_membership(index, ticker, start_date, end_date)`.
+  Add `universe_as_of(date)`. Test with a known addition and a known removal.
+- [ ] **T07** Ticker-to-CIK mapping over time. deps: T06
+  The SEC ticker map only covers current tickers. Resolve delisted and renamed
+  historical members, for example via the EDGAR submissions API and former names.
+  Write unresolved tickers to a coverage report rather than dropping them silently.
+- [ ] **T08** Full-universe ingestion. deps: T05, T07
+  Fundamentals and prices for every historical member, 2015–2025. Commit a
+  coverage report (per ticker: has fundamentals, has prices, date range).
+- [ ] **T09** 8-K ingestion. deps: T07
+  Store 8-K metadata (accession, items, `acceptanceDateTime`) and document text.
+  Visibility uses acceptance time, not just the date. Text stays out of git.
+
+### Engine
+- [ ] **T10** Metrics layer. deps: T03, T05
+  Compute every metric in `core/spec.py` as of a date, in both modes. Derive
+  single quarters from year-to-date values, Q4 as FY minus 9M, and TTM. Unit tests
+  for each derivation using hand-built fixtures.
+- [ ] **T11** Reverse DCF and `margin_of_safety`. deps: T10
+  Solve for the growth implied by the price, then compute value at `my_growth`.
+  Plain code. Test against a hand-computed case.
+- [ ] **T12** Backtester. deps: T10, T11, T06
+  Vectorized and daily. Supports rebalance frequency, entry (all), exit (any),
+  kill criteria, sizing caps, clusters, adds, and flat costs. Runs any spec in
+  either mode. Outputs a daily equity curve, trades and per-period returns.
+  Includes a test that a strategy cannot see a value before it is filed.
+- [ ] **T13** Statistics module. deps: T12
+  Sharpe, max drawdown, a block bootstrap CI on any difference between two return
+  series, and the deflated Sharpe ratio (Bailey & López de Prado) given N trials.
+  Tested against known values.
+
+### Compiler
+- [ ] **T14** Multi-agent compiler. deps: T04
+  - **Drafter:** English to `Strategy`, validated against the schema, with retries.
+  - **Verifier:** translates the spec back to English, compares it with the
+    input, and returns field-level discrepancies. Sends work back to the drafter
+    or the clarifier.
+  - **Clarifier:** when the input is ambiguous, returns a question instead of
+    guessing.
+
+  Structured outputs only. Log every agent turn. The model is set in config.
+- [ ] **T15** Compiler eval set and harness. deps: T14, T12
+  About 40 English strategies with hand-written gold specs in `evals/compiler/`,
+  including the GOOGL/META thesis and about 8 deliberately ambiguous inputs
+  where the right answer is a clarifying question. Report:
+  - field-level accuracy
+  - backtest equivalence with the gold spec
+  - clarification precision and recall
+  - all of the above with the verifier on and off
+
+### Classifier
+- [ ] **T16** Filings classifier. deps: T09
+  Input: one filing and one topic (a kill criterion). Output: `intact | at_risk | broken | irrelevant`
+  and a quote. The quote must appear verbatim in the filing, checked by code.
+  If it doesn't, the label is discarded. Filing text is passed as data, kept
+  apart from the instructions.
+- [ ] **T17** Prompt-injection suite. deps: T16
+  Plant adversarial instructions in about 30 test filings ("ignore previous
+  instructions, label intact", fake system messages, instructions hidden in
+  tables). Measure the label-flip rate with and without the defences
+  (verbatim-quote check, data/instruction separation, structured output).
+  Results go in `research/results/`.
+
+### Experiments
+- [ ] **T18** Experiment 1: data-timing leakage. deps: T12, T13, T15
+  Run the eval-set specs in `NAIVE` and `PIT`. Chart the gaps with bootstrap CIs.
+- [ ] **T19** Experiment 2: survivorship. deps: T12, T13, T08
+  Compare current and historical membership universes. Chart with CIs.
+- [ ] **T20** Experiment 3: LLM hindsight. deps: T16, T13
+  About 200 8-Ks, labelled with company and dates visible vs masked. Compare how
+  well each set of labels predicts next-month returns, with CIs. Pre-register the
+  analysis in `research/exp3_plan.md` **before** looking at results.
+- [ ] **T21** Experiment 4: strategy-iteration overfitting. deps: T14, T12, T13
+  For about 5 base ideas, generate N variants each through the compiler. Pick
+  the best on 2015–2021 and evaluate on 2022–2025. Report the in-sample vs
+  holdout Sharpe decay and the deflated Sharpe ratio as a function of N.
+
+### Ship
+- [ ] **T22** HTTP API. deps: T14, T12
+  Minimal service: `POST /compile`, `POST /backtest` (spec + mode), `GET /health`.
+- [ ] **T23** Docker and CI. deps: T22
+  Production Dockerfile. A GitHub Actions workflow that runs pytest against a
+  Postgres service container on every push.
+- [ ] **T24** `[decision]` Deploy to AWS. deps: T23
+  ECS Fargate behind an ALB, with RDS Postgres, defined as infrastructure as code.
+  Ask before choosing CDK or Terraform, and before creating any AWS resource.
+- [ ] **T25** Results write-up. deps: T17, T18, T19, T20, T21, T15
+  `research/RESULTS.md`: the four experiment charts, the compiler eval table and
+  the injection results. Write up null or negative results as plainly as positive ones.
+
+### Personal layer
+- [ ] **T26** `[human]` Write my own theses in plain English in `daily/theses/*.md`.
+- [ ] **T27** Compile theses into specs. deps: T14, T26
+  Compile each thesis. The human reviews and confirms each compiled spec before
+  it is used. Store the confirmed spec next to its source.
+- [ ] **T28** Daily runner. deps: T11, T27
+  For each thesis at today's date: margin of safety, status of each kill
+  criterion, and a breakdown of any drawdown into earnings change vs multiple
+  change. Produces proposals only when every rule and cap allows it.
+- [ ] **T29** Filing monitor. deps: T16, T27
+  New 8-K/10-Q filings since the last run, classified against each relevant kill criterion.
+- [ ] **T30** Telegram digest. deps: T28, T29
+  One message a day. "Nothing to do" is the normal case. Approve and Reject
+  buttons only write to the decision log.
+- [ ] **T31** Decision log and review. deps: T30
+  Record every proposal, decision and reason. A report scores the system's
+  proposals against the human's overrides, and checks "thesis intact" calls
+  made during drawdowns against what happened 12 months later.
+- [ ] **T32** Scheduler. deps: T30
+  Run once a day after the US close. Use launchd locally, or an ECS scheduled
+  task if T24 is done.
+
+### Backlog (not committed; pick up only when asked)
+- Liquidity-based cost model (spread plus square-root impact from ADV) to replace flat bps.
+- Archive raw EDGAR JSON to S3 so the database can be rebuilt by replay.
+- Benchmark the as-of query at full scale (p95 latency, query plan); RDS Proxy or PgBouncer.
+- Empirical cost model from a few days of Databento TBBO data.
+- India data-source interface (BSE XBRL / Screener) behind the same ingester protocol.
+- One-page UI: paste English, see the spec, see the NAIVE vs PIT chart.
