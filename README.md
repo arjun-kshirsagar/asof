@@ -103,7 +103,10 @@ docker compose up -d                 # Postgres 16 on :5433
 uv sync
 uv run pytest                        # PIT tests run against real Postgres
 uv run python -m core.db init
-export SEC_USER_AGENT="Your Name you@example.com"
+echo 'SEC_USER_AGENT="Your Name you@example.com"' >> .env   # SEC requires it; .env is gitignored
+uv run python -m core.ingest.sp500                          # index membership history
+uv run python -m core.tickers                               # ticker -> CIK over time (~3 min first run)
+uv run python -m core.prices.ingest --file data/seed_tickers.txt
 uv run python -m core.ingest.edgar --file data/seed_tickers.txt
 ```
 
@@ -133,10 +136,24 @@ Tasks tagged `[human]` are not for agents.
   Intervals are derived from the snapshots and match the dataset's start/end file
   exactly (1,262/1,262). Tickers are as they were at the time (FB, then META);
   mapping them to companies is T07.
-- [ ] **T07** Ticker-to-CIK mapping over time. deps: T06
-  The SEC ticker map only covers current tickers. Resolve delisted and renamed
-  historical members, for example via the EDGAR submissions API and former names.
-  Write unresolved tickers to a coverage report rather than dropping them silently.
+- [x] **T07** Ticker-to-CIK mapping over time: `python -m core.tickers` writes `ticker_cik`, and `core.tickers.cik_for(ticker, date)` looks it up. (844097a)
+  All 763 membership intervals overlapping 2015–2025 are settled: 760 `ok`, 1 `override`
+  (SMCI, late filer) and 2 `no_sec_data` (FRC and SBNY filed with the FDIC). There are no
+  CIK conflicts between unrelated tickers. Full evidence is in `data/coverage/ticker_cik.csv`.
+  - A CIK counts only if it filed 10-K/10-Qs throughout (at most one missed quarter) and its
+    EDGAR name at the time matches, or at least doesn't name a different index member.
+    That second check catches reverse mergers: JCI before 2016 was Tyco's CIK, VIAB→CBS,
+    DNB→Moody's, KRFT→Mondelez, ADT→Tyco.
+  - When the legal entity changed under the same ticker, the interval is split into
+    segments, one row each (DIS, CI, AVGO, APA, BLK, BG, FOX/FOXA, FTI, WRK, JCI).
+  - Curated inputs: `data/ticker_name_hints.csv` holds search names, and the resolver
+    still validates every match. `data/cik_overrides.csv` holds decisions, each with a note.
+  - Known gaps: the membership dataset has no TYC interval (Tyco, until 2016). Subsidiaries
+    that file their own 10-Ks can win a loose name lookup; this is why the audit lists the
+    weakest matches. Hand-overs inside one ticker interval (AGN, early 2015) are only
+    caught when filings or names change.
+  - Side effect for T09: the full EDGAR filing index for 1,728 CIKs (1.59M filings,
+    127k 8-Ks) is already in `filings`. The timezone of `accepted_at` is still unchecked.
 - [ ] **T08** Full-universe ingestion. deps: T05, T07
   Fundamentals and prices for every historical member, 2015–2025. Commit a
   coverage report (per ticker: has fundamentals, has prices, date range).
