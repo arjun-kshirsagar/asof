@@ -40,3 +40,20 @@ CREATE TABLE IF NOT EXISTS ingest_log (
     n_rows      integer NOT NULL,
     n_new       integer NOT NULL
 );
+
+-- Daily bars. Keyed by source too, so providers can be compared side by side.
+-- adj_close is adjusted with today's knowledge of splits/dividends: use it for
+-- returns only. Price-level metrics use close.
+CREATE TABLE IF NOT EXISTS prices (
+    ticker      text    NOT NULL,
+    date        date    NOT NULL,
+    open        numeric,
+    high        numeric,
+    low         numeric,
+    close       numeric NOT NULL,
+    adj_close   numeric NOT NULL,
+    volume      bigint,
+    source      text    NOT NULL,
+    fetched_at  timestamptz NOT NULL DEFAULT now(),
+    PRIMARY KEY (ticker, date, source)
+);
