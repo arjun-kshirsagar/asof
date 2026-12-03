@@ -123,10 +123,11 @@ Tasks tagged `[human]` are not for agents.
 - [x] **T04** `Strategy` spec with `fair_value` and `kill_criteria` blocks; price-based kill criteria rejected. (e240aa3)
 
 ### Data
-- [ ] **T05** `[decision]` Daily price ingester. deps: —
-  Price source: yfinance/Stooq (free) or Massive (paid, one month). Ask before starting.
-  `prices(ticker, date, open, high, low, close, adj_close, volume, source)`. Idempotent.
-  Record the source in this README.
+- [x] **T05** Daily price ingester behind `PriceSource.get_bars(id, start, end)`. (fe82327)
+  Source: **yfinance**, set by `ASOF_PRICE_SOURCE`. Developed on the 50 seed tickers,
+  which all have full 2015–2025 history. Not yet tested on delisted names; T08 will
+  show the coverage. Switch to a paid source (e.g. Massive) by adding one class to
+  `core/prices`. `adj_close` is not point-in-time: use it for returns only.
 - [ ] **T06** Historical S&P 500 membership. deps: —
   Load an open dataset into `index_membership(index, ticker, start_date, end_date)`.
   Add `universe_as_of(date)`. Test with a known addition and a known removal.
