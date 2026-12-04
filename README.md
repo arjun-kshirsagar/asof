@@ -154,9 +154,32 @@ Tasks tagged `[human]` are not for agents.
     caught when filings or names change.
   - Side effect for T09: the full EDGAR filing index for 1,728 CIKs (1.59M filings,
     127k 8-Ks) is already in `filings`. The timezone of `accepted_at` is still unchecked.
-- [ ] **T08** Full-universe ingestion. deps: T05, T07
-  Fundamentals and prices for every historical member, 2015–2025. Commit a
-  coverage report (per ticker: has fundamentals, has prices, date range).
+- [x] **T08** Full-universe ingestion. (bf46b80)
+  - `python -m core.ingest.edgar --universe` loaded fundamentals for all 730 CIKs
+    (16.0M facts filed since 2012).
+  - `python -m core.ingest.universe_prices` picks one price series per membership interval
+    from the company's own EDGAR record and records why (`price_series`). It rejects reused
+    tickers (FB, BBT, EMC, SNDK, ...) and series that start after the interval (DOW, CHK).
+  - `python -m core.coverage` writes `data/coverage/universe.csv`:
+
+    | | intervals | fundamentals | prices | usable |
+    |---|---|---|---|---|
+    | in the index at end of 2025 | 503 | 99.4% | 97.6% | 97.0% |
+    | left the index 2015–2025 | 260 | 97.3% | **45.0%** | 44.2% |
+
+    SEC keeps delisted companies' filings, but free price data does not: yfinance itself
+    is survivorship-biased. Experiment 2 (T19) needs prices for the leavers; see T08b.
+  - Coverage measurement also exposed a tagging gap: Target and Thermo Fisher tagged net
+    income only as `NetIncomeLossAvailableToCommonStockholdersBasic` for years. It is now
+    a fallback in `core/concepts.py`.
+  - Price series for segmented intervals (JCI, FOX/FOXA, IR, ...) are flagged for review,
+    because the vendor history can belong to only one of the entities.
+- [ ] **T08b** `[decision]` Price source for delisted names. deps: T08
+  yfinance has no data for 135 intervals, almost all companies that left the index
+  (`data/coverage/prices.csv`, status `missing`). Choose a source that covers delisted
+  US equities 2015–2025 (e.g. a university CRSP/WRDS login, or a paid vendor with delisted
+  coverage). Add it as a `PriceSource` and re-run `core.ingest.universe_prices --source ...`
+  for the missing intervals. The reuse checks apply unchanged.
 - [ ] **T09** 8-K ingestion. deps: T07
   Store 8-K metadata (accession, items, `acceptanceDateTime`) and document text.
   Visibility uses acceptance time, not just the date. Text stays out of git.
@@ -214,7 +237,7 @@ Tasks tagged `[human]` are not for agents.
 ### Experiments
 - [ ] **T18** Experiment 1: data-timing leakage. deps: T12, T13, T15
   Run the eval-set specs in `NAIVE` and `PIT`. Chart the gaps with bootstrap CIs.
-- [ ] **T19** Experiment 2: survivorship. deps: T12, T13, T08
+- [ ] **T19** Experiment 2: survivorship. deps: T12, T13, T08, T08b
   Compare current and historical membership universes. Chart with CIs.
 - [ ] **T20** Experiment 3: LLM hindsight. deps: T16, T13
   About 200 8-Ks, labelled with company and dates visible vs masked. Compare how

@@ -2,6 +2,7 @@
 
     python -m core.ingest.edgar --file data/seed_tickers.txt
     python -m core.ingest.edgar AAPL MSFT GOOGL
+    python -m core.ingest.edgar --universe            # every CIK in ticker_cik
 
 SEC fair-access rules: at most 10 requests/s and a User-Agent naming you
 ("Name email@example.com"). We default to 8 req/s. Re-running is safe: every row is
@@ -226,6 +227,55 @@ async def ingest_ticker(
     return len(rows), n_new
 
 
+async def ingest_cik(client: EdgarClient, pool: asyncpg.Pool, cik: int, since: date | None) -> tuple[int, int]:
+    """Companyfacts for one CIK whose `companies` row already exists (from core.tickers).
+    Facts filed before `since` are dropped to keep the table lean."""
+    payload = await client.company_facts(cik)
+    if payload is None:
+        log.warning("CIK %s: no companyfacts", cik)
+        n_rows = n_new = 0
+    else:
+        rows = [r for r in parse_companyfacts(payload) if since is None or r.filed >= since]
+        async with pool.acquire() as conn:
+            n_new = await upsert_facts(conn, rows)
+        n_rows = len(rows)
+    async with pool.acquire() as conn:
+        await conn.execute(
+            "INSERT INTO ingest_log (cik, source, n_rows, n_new) VALUES ($1, 'companyfacts', $2, $3)",
+            cik, n_rows, n_new,
+        )
+    log.info("CIK %-8s %7d rows, %7d new", cik, n_rows, n_new)
+    return n_rows, n_new
+
+
+async def run_universe(*, user_agent: str, since: date, refresh: bool, concurrency: int = 6) -> None:
+    """Every CIK in ticker_cik (all S&P 500 members 2015-2025, every entity segment)."""
+    pool = await create_pool(max_size=concurrency + 1)
+    try:
+        async with pool.acquire() as conn:
+            await apply_schema(conn)
+            ciks = [r["cik"] for r in await conn.fetch(
+                """SELECT DISTINCT cik FROM ticker_cik WHERE cik IS NOT NULL
+                   AND ($1 OR cik NOT IN (SELECT cik FROM ingest_log WHERE source = 'companyfacts'))
+                   ORDER BY cik""", refresh)]
+        log.info("%d CIKs to ingest", len(ciks))
+        sem = asyncio.Semaphore(concurrency)
+        async with EdgarClient(user_agent) as client:
+            async def one(cik: int):
+                async with sem:
+                    return await ingest_cik(client, pool, cik, since)
+
+            results = await asyncio.gather(*(one(c) for c in ciks), return_exceptions=True)
+        failed = [(c, r) for c, r in zip(ciks, results) if isinstance(r, BaseException)]
+        for c, err in failed:
+            log.error("CIK %s failed: %r", c, err)
+        ok = [r for r in results if not isinstance(r, BaseException)]
+        log.info("done: %d CIKs, %d rows, %d new, %d failed (re-run to retry failures)",
+                 len(ok), sum(r[0] for r in ok), sum(r[1] for r in ok), len(failed))
+    finally:
+        await pool.close()
+
+
 async def run(tickers: list[str], *, user_agent: str, concurrency: int = 8) -> None:
     pool = await create_pool(max_size=concurrency)
     try:
@@ -263,7 +313,18 @@ def main() -> None:
     p.add_argument("tickers", nargs="*")
     p.add_argument("--file", type=Path, help="one ticker per line; # comments allowed")
     p.add_argument("--concurrency", type=int, default=8)
+    p.add_argument("--universe", action="store_true", help="every CIK in ticker_cik (run core.tickers first)")
+    p.add_argument("--since", type=date.fromisoformat, default=date(2012, 1, 1), help="with --universe: drop facts filed earlier")
+    p.add_argument("--refresh", action="store_true", help="with --universe: re-fetch CIKs already ingested")
     args = p.parse_args()
+    from core.config import sec_user_agent
+
+    if args.universe:
+        logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
+        logging.getLogger("httpx").setLevel(logging.WARNING)
+        asyncio.run(run_universe(user_agent=sec_user_agent(), since=args.since, refresh=args.refresh,
+                                 concurrency=min(args.concurrency, 6)))
+        return
 
     tickers = [t.upper() for t in args.tickers]
     if args.file:
@@ -272,9 +333,7 @@ def main() -> None:
             if line:
                 tickers.append(line.upper())
     if not tickers:
-        p.error("give tickers or --file")
-    from core.config import sec_user_agent
-
+        p.error("give tickers, --file or --universe")
     ua = sec_user_agent()  # reads .env; exits with a message if missing
 
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")

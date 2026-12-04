@@ -13,7 +13,10 @@ CONCEPTS: dict[str, list[str]] = {
         "RevenueFromContractWithCustomerIncludingAssessedTax",
     ],
     "operating_income": ["OperatingIncomeLoss"],
-    "net_income": ["NetIncomeLoss", "ProfitLoss"],
+    # Many filers (Target until 2019, Thermo Fisher until 2022) tagged net income only as
+    # "available to common stockholders". It differs from NetIncomeLoss by preferred
+    # dividends, which is immaterial for most S&P 500 companies but is still a difference.
+    "net_income": ["NetIncomeLoss", "ProfitLoss", "NetIncomeLossAvailableToCommonStockholdersBasic"],
     "eps_diluted": ["EarningsPerShareDiluted"],
     "cfo": [
         "NetCashProvidedByUsedInOperatingActivities",
