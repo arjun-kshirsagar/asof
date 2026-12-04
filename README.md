@@ -180,9 +180,19 @@ Tasks tagged `[human]` are not for agents.
   US equities 2015–2025 (e.g. a university CRSP/WRDS login, or a paid vendor with delisted
   coverage). Add it as a `PriceSource` and re-run `core.ingest.universe_prices --source ...`
   for the missing intervals. The reuse checks apply unchanged.
-- [ ] **T09** 8-K ingestion. deps: T07
-  Store 8-K metadata (accession, items, `acceptanceDateTime`) and document text.
-  Visibility uses acceptance time, not just the date. Text stays out of git.
+- [x] **T09** 8-K events with point-in-time visibility. (a4fb675)
+  - The metadata came with T07: 79,527 8-Ks from 747 tickers in 2015–2025, all with
+    acceptance times, of which 23,636 are earnings (item 2.02).
+  - `acceptanceDateTime` is real UTC; I checked it against EDGAR filing headers, which use
+    Eastern time.
+  - `core.events.events_as_of(session)` returns an 8-K for session D only if it was
+    accepted before D's 09:30 ET open. Earnings 8-Ks usually land just after the close, so
+    date-level visibility would leak a full session.
+  - The `member_8k` view attributes each filing to the index member whose CIK segment
+    covers its filing date.
+  - Text is fetched on demand: `python -m core.ingest.filing_text --items 2.02 --limit N`
+    stores the 8-K body and EX-99 exhibits (press releases) in `filing_docs`, in Postgres
+    only. A 50-filing sample all parsed; 45 of 50 had an EX-99 press release.
 
 ### Engine
 - [ ] **T10** Metrics layer. deps: T03, T05
