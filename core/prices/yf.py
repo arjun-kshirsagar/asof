@@ -37,20 +37,37 @@ def frame_to_bars(df) -> list[Bar]:
 
 
 class YFinanceSource:
+    """Yahoo via yfinance. Unknown or delisted symbols return []; rate limiting is retried
+    with backoff and never reported as "no data"."""
+
     name = "yfinance"
+
+    def __init__(self, max_retries: int = 5):
+        self._max_retries = max_retries
 
     async def get_bars(self, id: str, start: date, end: date) -> list[Bar]:
         import yfinance as yf
+        from yfinance.exceptions import (
+            YFPricesMissingError, YFRateLimitError, YFTickerMissingError, YFTzMissingError,
+        )
 
         def fetch():
             # yfinance's end is exclusive.
-            return yf.Ticker(id).history(
+            return yf.Ticker(id.replace(".", "-")).history(
                 start=start.isoformat(),
                 end=(end + timedelta(days=1)).isoformat(),
                 auto_adjust=False,
                 actions=False,
-                raise_errors=False,
+                raise_errors=True,
             )
 
-        df = await asyncio.to_thread(fetch)
-        return frame_to_bars(df) if df is not None and not df.empty else []
+        for attempt in range(self._max_retries):
+            try:
+                df = await asyncio.to_thread(fetch)
+            except (YFTzMissingError, YFPricesMissingError, YFTickerMissingError):
+                return []
+            except YFRateLimitError:
+                await asyncio.sleep(10 * 2**attempt)
+                continue
+            return frame_to_bars(df) if df is not None and not df.empty else []
+        raise RuntimeError(f"yfinance rate-limited on {id} after {self._max_retries} attempts")

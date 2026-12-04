@@ -108,3 +108,20 @@ CREATE TABLE IF NOT EXISTS ticker_cik (
     evidence          jsonb NOT NULL DEFAULT '{}',
     PRIMARY KEY (ticker, start_date)
 );
+
+-- Which price series stands for each index-membership interval, and why. Bars live in
+-- `prices` under `symbol`. status: ok | partial | missing | rejected_reused
+CREATE TABLE IF NOT EXISTS price_series (
+    ticker            text NOT NULL,
+    membership_start  date NOT NULL,
+    membership_end    date,
+    symbol            text,
+    source            text NOT NULL,
+    reason            text NOT NULL,
+    status            text NOT NULL,
+    coverage          real,
+    first_date        date,
+    last_date         date,
+    review            text,
+    PRIMARY KEY (ticker, membership_start, source)
+);
