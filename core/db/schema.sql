@@ -125,3 +125,24 @@ CREATE TABLE IF NOT EXISTS price_series (
     review            text,
     PRIMARY KEY (ticker, membership_start, source)
 );
+
+-- Text of selected filing documents (the 8-K body and EX-99 exhibits), fetched on
+-- demand. Lives in Postgres only; never in git.
+CREATE TABLE IF NOT EXISTS filing_docs (
+    cik         integer NOT NULL,
+    accn        text    NOT NULL,
+    seq         integer NOT NULL,
+    doc_type    text    NOT NULL,
+    filename    text,
+    text        text    NOT NULL,
+    fetched_at  timestamptz NOT NULL DEFAULT now(),
+    PRIMARY KEY (cik, accn, seq)
+);
+
+-- 8-Ks attributed to index members: a filing belongs to the ticker whose CIK segment
+-- covers its filing date.
+CREATE OR REPLACE VIEW member_8k AS
+SELECT t.ticker, t.membership_start, f.cik, f.accn, f.form, f.filed, f.accepted_at, f.items, f.primary_doc
+FROM filings f
+JOIN ticker_cik t ON t.cik = f.cik AND f.filed >= t.start_date AND (t.end_date IS NULL OR f.filed < t.end_date)
+WHERE f.form IN ('8-K', '8-K/A');

@@ -76,7 +76,9 @@ uv run python -m core.ingest.edgar --file data/seed_tickers.txt   # needs SEC_US
 
 - One task per branch: `task/T05-prices`.
 - Commit message: `T05: daily price ingester`, with a short body if needed.
-- Don't push to `main` or merge. The human reviews and merges.
+- Agents may merge a task branch into `main` once the task meets the definition
+  of done. Use a merge commit: `Merge T05: daily prices`.
+- Don't push to `main`. The human pushes.
 - Never commit `.env`, `data/raw/`, filing text or large result dumps
   (summaries and charts are fine).
 
