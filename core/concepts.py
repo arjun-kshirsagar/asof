@@ -11,6 +11,7 @@ CONCEPTS: dict[str, list[str]] = {
         "Revenues",
         "SalesRevenueNet",
         "RevenueFromContractWithCustomerIncludingAssessedTax",
+        "RevenuesNetOfInterestExpense",  # banks' total net revenue
     ],
     "operating_income": ["OperatingIncomeLoss"],
     # Many filers (Target until 2019, Thermo Fisher until 2022) tagged net income only as
@@ -25,6 +26,7 @@ CONCEPTS: dict[str, list[str]] = {
     "capex": [
         "PaymentsToAcquirePropertyPlantAndEquipment",
         "PaymentsToAcquireProductiveAssets",
+        "PaymentsForCapitalImprovements",
     ],
     "total_assets": ["Assets"],
     "current_liabilities": ["LiabilitiesCurrent"],
@@ -32,8 +34,14 @@ CONCEPTS: dict[str, list[str]] = {
         "StockholdersEquity",
         "StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest",
     ],
-    "cash": ["CashAndCashEquivalentsAtCarryingValue"],
-    "long_term_debt": ["LongTermDebt", "LongTermDebtNoncurrent"],
+    # Post-2018 filers often tag only the total including restricted cash (usually small).
+    "cash": ["CashAndCashEquivalentsAtCarryingValue", "CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents"],
+    # LongTermDebt includes the current portion; the fallbacks may exclude it or include
+    # finance leases. Close enough for leverage ratios, not for exact EV.
+    "long_term_debt": ["LongTermDebt", "LongTermDebtAndCapitalLeaseObligations", "LongTermDebtNoncurrent"],
     "shares_outstanding": ["CommonStockSharesOutstanding", "EntityCommonStockSharesOutstanding"],
-    "interest_expense": ["InterestExpense", "InterestExpenseNonoperating"],
+    # Weighted average, so only directly reported quarters are usable (not additive).
+    # Fallback share count for filers that only tag per-class shares (e.g. Meta).
+    "diluted_shares": ["WeightedAverageNumberOfDilutedSharesOutstanding"],
+    "interest_expense": ["InterestExpense", "InterestExpenseNonoperating", "InterestExpenseDebt", "InterestAndDebtExpense"],
 }

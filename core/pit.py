@@ -22,6 +22,9 @@ from typing import Sequence
 import asyncpg
 
 
+ANNUAL_FORMS = ("10-K", "10-K/A", "10-KT", "10-KT/A", "20-F", "20-F/A", "40-F", "40-F/A")
+
+
 class Mode(StrEnum):
     PIT = "pit"
     NAIVE = "naive"
@@ -56,6 +59,9 @@ class Fact:
     filed: date
     accn: str
     form: str
+    unit: str | None = None
+    # snapshot() only: whether any visible version of this period came from an annual report.
+    in_annual_report: bool | None = None
 
 
 def _as_list(concepts: str | Sequence[str]) -> list[str]:
@@ -76,7 +82,7 @@ def _query(mode: Mode, duration: Duration, *, limit: bool) -> str:
               AND {_VISIBLE_SQL[mode]}
               AND {_DURATION_SQL[duration]}
               AND ($4::text IS NULL OR unit = $4)
-            ORDER BY period_end DESC, array_position($2::text[], concept), filed DESC
+            ORDER BY period_end DESC, array_position($2::text[], concept), filed DESC, accn DESC
         ) t
         ORDER BY period_end DESC
         {"LIMIT $5" if limit else ""}
@@ -114,3 +120,33 @@ async def latest(
     """The most recent period of a concept visible at `as_of`, or None."""
     facts = await history(conn, cik, concepts, as_of, duration=duration, mode=mode, unit=unit, n=1)
     return facts[0] if facts else None
+
+
+async def snapshot(
+    conn: asyncpg.Connection,
+    cik: int,
+    concepts: Sequence[str],
+    as_of: date,
+    *,
+    mode: Mode = Mode.PIT,
+) -> list[Fact]:
+    """Every period of every concept, each valued as it was known at `as_of`.
+
+    One row per (concept, unit, period): the latest version visible in this mode.
+    Concept priority and quarter derivation happen downstream, in core.metrics.
+    """
+    rows = await conn.fetch(
+        f"""
+        SELECT DISTINCT ON (concept, unit, period_start, period_end)
+               concept, period_start, period_end, value, filed, accn, form, unit,
+               bool_or(form = ANY($4::text[]))
+                   OVER (PARTITION BY concept, unit, period_start, period_end) AS in_annual_report
+        FROM facts
+        WHERE cik = $1
+          AND concept = ANY($2::text[])
+          AND {_VISIBLE_SQL[mode]}
+        ORDER BY concept, unit, period_start, period_end, filed DESC, accn DESC
+        """,
+        cik, list(concepts), as_of, list(ANNUAL_FORMS),
+    )
+    return [Fact(**dict(r)) for r in rows]
