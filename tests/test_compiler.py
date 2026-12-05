@@ -1,0 +1,230 @@
+"""Compiler pipeline with a scripted fake LLM (no network), plus the real client's
+request shape against a mocked SDK."""
+import json
+from types import SimpleNamespace
+
+import pytest
+
+from core.compiler import (ClarifierOut, DrafterOut, VerifierOut, compile_strategy)
+from core.compiler import llm as llm_mod
+from core.compiler.llm import AnthropicLLM, LLMError, LLMRefused
+from core.compiler.wire import WireStrategy, strict_schema, to_strategy
+from core.spec import Strategy
+
+ENGLISH = "Own GOOGL and META, treated as one bet capped at 12%, while revenue grows over 8%."
+
+
+def wire(**over) -> dict:
+    base = {
+        "name": "big_tech", "rebalance": None, "fair_value": None, "costs": None, "exit": [],
+        "universe": {"kind": "tickers", "tickers": ["GOOGL", "META"], "membership": None},
+        "entry": [{"metric": "revenue_growth_yoy", "op": ">", "value": 0.08, "for_quarters": None}],
+        "kill_criteria": [],
+        "sizing": {"method": None, "max_positions": None, "initial_weight": 0.03, "max_weight_per_name": 0.08,
+                   "max_adds": None, "min_days_between_adds": None, "max_gross": None,
+                   "clusters": [{"name": "ads", "tickers": ["GOOGL", "META"]}], "max_weight_per_cluster": 0.12},
+    }
+    base.update(over)
+    return base
+
+
+def drafted(**over):
+    return DrafterOut(status="spec", spec=WireStrategy.model_validate(wire(**over)), reason=None,
+                      assumptions=["monthly rebalance (default)"])
+
+
+CLEAR = ClarifierOut(needs_clarification=False, question=None, ambiguities=[])
+FAITHFUL = VerifierOut(back_translation="Buys GOOGL and META ...", discrepancies=[])
+
+
+class FakeLLM:
+    def __init__(self, script):
+        self.script = list(script)  # (agent, response or exception)
+        self.calls = []
+
+    def ask(self, *, agent, system, user, schema):
+        want, out = self.script.pop(0)
+        assert want == agent, f"expected a {want} call, got {agent}"
+        assert isinstance(out, (schema, Exception)), f"{agent}: scripted {type(out)} but schema is {schema}"
+        self.calls.append({"agent": agent, "system": system, "user": user})
+        if isinstance(out, Exception):
+            raise out
+        return out
+
+
+def run(script, **kw):
+    fake = FakeLLM(script)
+    res = compile_strategy(ENGLISH, llm=fake, **kw)
+    assert not fake.script, f"unused scripted calls: {[a for a, _ in fake.script]}"
+    return res, fake
+
+
+def test_happy_path_compiles_and_converts_clusters():
+    res, fake = run([("clarifier", CLEAR), ("drafter", drafted()), ("verifier", FAITHFUL)])
+    assert res.status == "compiled"
+    assert res.spec.sizing.clusters == {"ads": ["GOOGL", "META"]}
+    assert res.spec.description == ENGLISH            # original text, set by code
+    assert res.spec.rebalance == "monthly"             # null -> spec default
+    assert res.assumptions == ["monthly rebalance (default)"]
+    assert [c["agent"] for c in fake.calls] == ["clarifier", "drafter", "verifier"]
+    assert all(c["system"][0] == fake.calls[0]["system"][0] for c in fake.calls)  # shared cached prefix
+    assert '"max_weight_per_cluster": 0.12' in fake.calls[2]["user"]               # verifier sees the spec
+
+
+def test_clarifier_question_stops_before_drafting():
+    q = ClarifierOut(needs_clarification=True, question="What revenue growth counts as growing: >0%, >8%?",
+                     ambiguities=[{"field": "entry", "why": "no threshold"}])
+    res, fake = run([("clarifier", q)])
+    assert (res.status, res.spec) == ("needs_clarification", None)
+    assert "revenue growth" in res.question
+
+
+def test_clarifications_are_passed_to_every_agent():
+    res, fake = run([("clarifier", CLEAR), ("drafter", drafted()), ("verifier", FAITHFUL)],
+                    clarifications=[("Which threshold?", "8%")])
+    assert all("A: 8%" in c["user"] for c in fake.calls)
+
+
+def test_spec_validation_errors_go_back_to_the_drafter():
+    bad = drafted(kill_criteria=[{"id": "down", "description": "x", "action": "exit",
+                                  "when": {"metric": "drawdown_52w", "op": "<", "value": -0.3, "for_quarters": None}}])
+    res, fake = run([("clarifier", CLEAR), ("drafter", bad), ("drafter", drafted()), ("verifier", FAITHFUL)])
+    assert res.status == "compiled" and res.drafts == 2
+    assert "not the price" in fake.calls[2]["user"]
+    assert "validation_errors" in res.trace[1]
+
+
+def test_verifier_mismatch_triggers_a_redraft():
+    wrong = VerifierOut(back_translation="...", discrepancies=[
+        {"field": "entry[0].value", "kind": "mismatch", "detail": "text says 8%, spec says 0.8"}])
+    res, fake = run([("clarifier", CLEAR), ("drafter", drafted()), ("verifier", wrong),
+                     ("drafter", drafted()), ("verifier", FAITHFUL)])
+    assert res.status == "compiled" and res.drafts == 2
+    assert "text says 8%" in fake.calls[3]["user"]
+
+
+def test_verifier_ambiguity_becomes_a_question():
+    amb = VerifierOut(back_translation="...", discrepancies=[
+        {"field": "universe.membership", "kind": "ambiguous", "detail": "historical or current members?"}])
+    q = ClarifierOut(needs_clarification=True, question="Should past backtests use the members at the time?",
+                     ambiguities=[])
+    res, fake = run([("clarifier", CLEAR), ("drafter", drafted()), ("verifier", amb), ("clarifier", q)])
+    assert res.status == "needs_clarification" and "members at the time" in res.question
+    assert "historical or current" in fake.calls[3]["user"]
+    assert res.spec is not None  # the draft is kept for inspection
+
+
+def test_inexpressible_strategy_is_not_approximated():
+    out = DrafterOut(status="inexpressible", spec=None, reason="needs sector filters", assumptions=[])
+    res, _ = run([("clarifier", CLEAR), ("drafter", out)])
+    assert (res.status, res.reason, res.spec) == ("inexpressible", "needs sector filters", None)
+
+
+def test_gives_up_after_max_drafts():
+    wrong = VerifierOut(back_translation="...", discrepancies=[{"field": "x", "kind": "mismatch", "detail": "y"}])
+    res, _ = run([("clarifier", CLEAR)] + [("drafter", drafted()), ("verifier", wrong)] * 2, max_drafts=2)
+    assert res.status == "failed" and "2 drafts" in res.reason
+
+
+def test_without_verifier():
+    res, fake = run([("clarifier", CLEAR), ("drafter", drafted())], verify=False)
+    assert res.status == "compiled" and [c["agent"] for c in fake.calls] == ["clarifier", "drafter"]
+
+
+def test_llm_failure_is_a_failed_result():
+    res, _ = run([("clarifier", LLMRefused("clarifier: refused"))])
+    assert res.status == "failed" and "refused" in res.reason
+
+
+# --- wire schema ---------------------------------------------------------------------
+
+def test_strict_schema_is_closed_and_fully_required():
+    def walk(node):
+        if isinstance(node, dict):
+            assert not set(node) & {"minimum", "maximum", "minLength", "maxLength", "pattern", "default"}
+            if "properties" in node:
+                assert node["additionalProperties"] is False
+                assert set(node["required"]) == set(node["properties"])
+            for v in node.values():
+                walk(v)
+        elif isinstance(node, list):
+            for v in node:
+                walk(v)
+    for model in (DrafterOut, ClarifierOut, VerifierOut):
+        walk(strict_schema(model))
+
+
+def test_wire_covers_every_strategy_field():
+    # If Strategy gains a field, the wire model (and so the LLM) must learn about it.
+    assert set(Strategy.model_fields) - {"description"} == set(WireStrategy.model_fields)
+    from core.spec import FairValue, Sizing, Universe
+    from core.compiler.wire import WireFairValue, WireSizing, WireUniverse
+    for spec_m, wire_m in ((FairValue, WireFairValue), (Sizing, WireSizing), (Universe, WireUniverse)):
+        assert set(spec_m.model_fields) - {"method"} <= set(wire_m.model_fields) | {"method"}
+
+
+def test_example_spec_round_trips_through_wire():
+    from core.spec import load_spec
+    s = load_spec("specs/examples/big_tech_ai_capex.yaml")
+    d = s.model_dump(mode="json")
+    d["sizing"]["clusters"] = [{"name": k, "tickers": v} for k, v in d["sizing"]["clusters"].items()]
+    d.pop("description")
+    d["fair_value"].pop("method")
+    assert to_strategy(WireStrategy.model_validate(d), s.description) == s
+
+
+# --- real client, mocked SDK -----------------------------------------------------------
+
+class FakeMessages:
+    def __init__(self, response):
+        self.response, self.kwargs = response, None
+
+    def create(self, **kw):
+        self.kwargs = kw
+        return self.response
+
+
+def sdk_response(text, stop="end_turn"):
+    usage = SimpleNamespace(input_tokens=1200, output_tokens=300, cache_read_input_tokens=1000,
+                            cache_creation_input_tokens=0)
+    return SimpleNamespace(model="claude-opus-5-5", stop_reason=stop, stop_details=None, usage=usage,
+                           content=[SimpleNamespace(type="thinking"), SimpleNamespace(type="text", text=text)])
+
+
+@pytest.fixture
+def client(monkeypatch, tmp_path):
+    monkeypatch.setattr(llm_mod, "LOG_PATH", tmp_path / "calls.jsonl")
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "test-not-used")
+    monkeypatch.setenv("ASOF_LLM_MODEL", "model-from-env")
+    c = AnthropicLLM()
+    def install(response):
+        fm = FakeMessages(response)
+        c.client = SimpleNamespace(beta=SimpleNamespace(messages=fm))
+        return fm
+    return c, install, tmp_path / "calls.jsonl"
+
+
+def test_request_shape_and_logging(client):
+    c, install, log_path = client
+    fm = install(sdk_response(CLEAR.model_dump_json()))
+    out = c.ask(agent="clarifier", system=["REF", "ROLE"], user="text", schema=ClarifierOut)
+    assert out == CLEAR
+    kw = fm.kwargs
+    assert kw["model"] == "model-from-env"
+    assert kw["system"][0] == {"type": "text", "text": "REF", "cache_control": {"type": "ephemeral"}}
+    assert "cache_control" not in kw["system"][1]
+    assert kw["output_config"]["format"] == {"type": "json_schema", "schema": strict_schema(ClarifierOut)}
+    assert kw["output_config"]["effort"] == "high"
+    assert kw["fallbacks"] == "default" and kw["betas"] == [llm_mod.FALLBACK_BETA]
+    rec = json.loads(log_path.read_text().splitlines()[0])
+    assert rec["agent"] == "clarifier" and rec["cache_read_tokens"] == 1000 and len(rec["prompt_hash"]) == 16
+
+
+def test_refusal_and_bad_output_raise(client):
+    c, install, _ = client
+    install(sdk_response("", stop="refusal"))
+    with pytest.raises(LLMRefused):
+        c.ask(agent="drafter", system=["R"], user="u", schema=ClarifierOut)
+    install(sdk_response('{"needs_clarification": "maybe"}'))
+    with pytest.raises(LLMError):
+        c.ask(agent="drafter", system=["R"], user="u", schema=ClarifierOut)

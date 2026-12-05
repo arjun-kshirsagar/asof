@@ -271,15 +271,28 @@ Tasks tagged `[human]` are not for agents.
     the normal case. Sharpe ratios passed in are per-period, not annualized.
 
 ### Compiler
-- [ ] **T14** Multi-agent compiler. deps: T04
-  - **Drafter:** English to `Strategy`, validated against the schema, with retries.
-  - **Verifier:** translates the spec back to English, compares it with the
-    input, and returns field-level discrepancies. Sends work back to the drafter
-    or the clarifier.
-  - **Clarifier:** when the input is ambiguous, returns a question instead of
-    guessing.
-
-  Structured outputs only. Log every agent turn. The model is set in config.
+- [x] **T14** Multi-agent compiler: `core.compiler.compile_strategy(text, llm=...)`. CLI: `python -m core.compiler "..."`. (944485b)
+  - The pipeline runs clarifier → drafter → verifier. Spec validation errors and verifier
+    "mismatch" findings go back to the drafter (max 3 drafts). Verifier "ambiguous"
+    findings go to the clarifier, which asks the user. Strategies the spec can't express
+    come back as `inexpressible`, not approximated. `verify=False` skips the verifier, for T15.
+  - The LLM fills a strict "wire" schema (structured outputs need closed objects, so
+    there are no dicts and no numeric constraints). `to_strategy()` then validates with
+    the real `Strategy`, so every spec rule applies. A test fails if `Strategy` gains a
+    field the wire model lacks.
+  - The shared system prompt is generated from the `core.metrics` and `core.backtest`
+    docstrings, so the LLM is told what the engine actually does. It's cached as the
+    first system block for all three agents.
+  - `AnthropicLLM` uses the Anthropic SDK, with the model and effort from
+    `ASOF_LLM_MODEL` / `ASOF_LLM_EFFORT` (defaults `claude-opus-5-5`, `high`),
+    server-side refusal fallbacks (`fallbacks: "default"`), and one JSONL line per call
+    in `logs/llm_calls.jsonl`: agent, model, prompt hash, latency, tokens and cache reads.
+  - Tests use a scripted fake LLM and a mocked SDK. **The compiler hasn't been run
+    against the live API yet** (no credentials on the dev machine). T15 is the first
+    real run.
+  - Deviation: the clarifier runs before drafting too, not only after the verifier,
+    so precise-looking but vague text ("cheap", "high quality") gets asked about
+    before any spec exists.
 - [ ] **T15** Compiler eval set and harness. deps: T14, T12
   About 40 English strategies with hand-written gold specs in `evals/compiler/`,
   including the GOOGL/META thesis and about 8 deliberately ambiguous inputs
