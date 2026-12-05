@@ -221,9 +221,18 @@ Tasks tagged `[human]` are not for agents.
   - Price-metric coverage rises from 80% in 2016 to 97% in 2025. The missing companies
     are mostly ones that later left the index (T08b), so price-based screens on early
     years are biased toward survivors until T08b is done.
-- [ ] **T11** Reverse DCF and `margin_of_safety`. deps: T10
-  Solve for the growth implied by the price, then compute value at `my_growth`.
-  Plain code. Test against a hand-computed case.
+- [x] **T11** Reverse DCF and `margin_of_safety` in `core.valuation`. (5eb5494)
+  - Values free cash flow to equity (CFO − capex) against market cap. The base is the mean
+    of `normalize_years` TTM windows a year apart. `margin_of_safety = 1 − mcap / value(my_growth)`,
+    and `implied_growth` is the growth the price assumes, found by bisection. A
+    non-positive base gives `None`.
+  - Hand-computed test: base 100, growth = discount = 10%, 3 years, terminal 2% → 1575.
+  - Deviation: `fair_value.cash_flow` accepts only `fcf`. Owner earnings needs maintenance
+    capex, which filings don't report, and NOPAT values the whole firm, so it needs EV,
+    which has 58% coverage. Also, `for_quarters > 1` is now rejected on price metrics.
+  - Example (10% discount, 10% growth, 3-year base): in November 2025 the price implied
+    19.1% annual FCF growth for Alphabet, 14.6% for Meta and 16.3% for Apple. In April 2025
+    it implied 12.1% for Alphabet.
 - [ ] **T12** Backtester. deps: T10, T11, T06
   Vectorized and daily. Supports rebalance frequency, entry (all), exit (any),
   kill criteria, sizing caps, clusters, adds, and flat costs. Runs any spec in

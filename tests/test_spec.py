@@ -53,3 +53,13 @@ def test_sizing_caps_must_nest():
 def test_terminal_growth_below_discount_rate():
     with pytest.raises(ValidationError, match="terminal_growth"):
         Strategy.model_validate({**BASE, "fair_value": {"discount_rate": 0.04, "my_growth": 0.1, "terminal_growth": 0.05}})
+
+
+def test_for_quarters_only_on_fundamentals():
+    with pytest.raises(ValidationError, match="fundamental metrics only"):
+        Strategy.model_validate({**BASE, "entry": [{"metric": "pe_ttm", "op": "<", "value": 15, "for_quarters": 2}]})
+
+
+def test_only_fcf_cash_flow():
+    with pytest.raises(ValidationError):
+        Strategy.model_validate({**BASE, "fair_value": {"discount_rate": 0.1, "my_growth": 0.1, "cash_flow": "nopat"}})
