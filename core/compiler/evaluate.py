@@ -400,7 +400,7 @@ def main() -> None:
     p = argparse.ArgumentParser()
     p.add_argument("--cases", help="comma-separated case ids (default: all)")
     p.add_argument("--verify", choices=["both", "on", "off"], default="both")
-    p.add_argument("--provider", choices=["anthropic", "openai"])
+    p.add_argument("--provider", choices=["anthropic", "openai", "codex"])
     p.add_argument("--workers", type=int, default=4)
     p.add_argument("--no-backtest", action="store_true", help="skip backtest equivalence (no Postgres)")
     p.add_argument("--price-in", type=float, help="USD per million input tokens, for the cost estimate")
@@ -426,11 +426,15 @@ def main() -> None:
         cases = [c for c in cases if c.id in want]
     settings = {"both": [True, False], "on": [True], "off": [False]}[args.verify]
     probe = get_llm(args.provider)
-    provider = type(probe).__name__.replace("LLM", "").lower()
-    print(f"{len(cases)} cases x {len(settings)} verifier settings on {provider} / {probe.model}")
+    provider = {"AnthropicLLM": "anthropic", "OpenAILLM": "openai", "CodexCLILLM": "codex"}[type(probe).__name__]
+    print(f"{len(cases)} cases x {len(settings)} verifier settings on {provider} / {probe.model or 'default model'}")
     attempts, calls = run_all(cases, lambda: get_llm(args.provider), settings, args.workers)
 
-    run_id = f"{datetime.now():%Y%m%d-%H%M%S}_{provider}_{probe.model}".replace("/", "-")
+    model = probe.model or "codex-default"
+    limited = [a for a in attempts if a.error and "LLMUsageLimit" in a.error]
+    if limited:
+        print(f"WARNING: {len(limited)} attempts hit a usage limit; rerun those cases with --cases later.")
+    run_id = f"{datetime.now():%Y%m%d-%H%M%S}_{provider}_{model}".replace("/", "-")
     run_dir = RESULTS_DIR / run_id
     run_dir.mkdir(parents=True, exist_ok=True)
     (run_dir / "attempts.jsonl").write_text("".join(json.dumps(asdict(a), default=str) + "\n" for a in attempts))
@@ -443,7 +447,7 @@ def main() -> None:
         # OpenAI reports cached tokens inside input_tokens; Anthropic reports them apart.
         uncached = tin - tcached if provider == "openai" else tin
         cost = (uncached * args.price_in + tcached * cached_price + tout * args.price_out) / 1e6
-    meta = {"run_id": run_id, "provider": provider, "model": probe.model, "cases_hash": cases_hash(),
+    meta = {"run_id": run_id, "provider": provider, "model": model, "usage_limited": [a.case for a in limited], "cases_hash": cases_hash(),
             "n_cases": len(cases), "case_ids": [c.id for c in cases], "verify": settings,
             "llm_calls": len(calls), "input_tokens": tin, "output_tokens": tout,
             "cache_read_tokens": tcached, "cost_usd": cost,
