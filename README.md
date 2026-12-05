@@ -314,6 +314,27 @@ Tasks tagged `[human]` are not for agents.
   - backtest equivalence with the gold spec
   - clarification precision and recall
   - all of the above with the verifier on and off
+  Split by the agent: T15a (set, plan, harness; free) and T15b (the paid live run).
+- [x] **T15a** Eval set, analysis plan and harness. deps: T14, T12 (HASH)
+  - `evals/compiler/cases.yaml`: 40 cases (27 precise incl. the GOOGL/META thesis,
+    8 ambiguous with scripted answers and post-answer golds, 5 inexpressible).
+    Deviation: added the inexpressible cases, scored as a detection rate.
+  - `evals/compiler/PLAN.md`: metric definitions, comparisons, known limits and the
+    cost gate, written before any live run.
+  - `python -m core.compiler.evaluate`: runs cases (optionally a subset) with the
+    verifier on and off, then writes `attempts.jsonl`, `report.json` and `report.md`
+    under `research/results/compiler_eval/<run>/`. `--score-only` re-scores a run.
+  - Scoring choices: specs flattened to 23 fields. Kill ids/descriptions, cluster
+    names and event topics aren't scored. The primary metric is accuracy on fields
+    the text sets, since defaults inflate "all fields". Backtest equivalence is
+    checked on 2019–2024 PIT, and only when canonical specs differ; specs with event
+    conditions are untested until T16.
+  - The golds were written by the coding agent; a human should review them before the
+    results are cited.
+- [ ] **T15b** Live eval run on OpenAI. deps: T15a
+  Needs `OPENAI_API_KEY` and `ASOF_OPENAI_MODEL` (human). Pilot on 3 cases to price
+  it, human approves the cost, then the full run per `evals/compiler/PLAN.md`. Do one
+  live compile first: the strict schema hasn't been tried on OpenAI yet.
 
 ### Classifier
 - [ ] **T16** Filings classifier. deps: T09
@@ -329,7 +350,7 @@ Tasks tagged `[human]` are not for agents.
   Results go in `research/results/`.
 
 ### Experiments
-- [ ] **T18** Experiment 1: data-timing leakage. deps: T12, T13, T15
+- [ ] **T18** Experiment 1: data-timing leakage. deps: T12, T13, T15b
   Run the eval-set specs in `NAIVE` and `PIT`. Chart the gaps with bootstrap CIs.
 - [ ] **T19** Experiment 2: survivorship. deps: T12, T13, T08, T08b
   Compare current and historical membership universes. Chart with CIs.

@@ -1,0 +1,525 @@
+# Compiler eval set (T15). Frozen once the first live run starts: see PLAN.md.
+#
+# kind: precise        the text pins down one spec; `gold` is that spec.
+#       ambiguous      the right first response is a clarifying question; `answer` is the
+#                      user's reply and `gold` the spec after it.
+#       inexpressible  the spec can't express it; the right response is "inexpressible".
+#
+# Gold specs leave out name and description (the harness fills them) and every field
+# the text doesn't set, so the spec defaults apply. Wording conventions the golds follow:
+# "above/over/exceeds/more than" is >, "at least" is >=, "below/under/less than" is <,
+# "or lower/at most" is <=. "Sell/exit when X" is an exit condition; "the thesis is
+# broken / kill / review" is a kill criterion.
+
+- id: p01_fcf_yield
+  kind: precise
+  text: Buy S&P 500 stocks with a free cash flow yield above 6%. Sell when it drops below 3%.
+  gold:
+    universe: {kind: sp500}
+    entry: [{metric: fcf_yield, op: ">", value: 0.06}]
+    exit: [{metric: fcf_yield, op: "<", value: 0.03}]
+
+- id: p02_growth_margin
+  kind: precise
+  text: >
+    Own S&P 500 companies whose revenue grew more than 10% year over year and whose
+    operating margin is at least 20%. Rebalance quarterly.
+  gold:
+    universe: {kind: sp500}
+    rebalance: quarterly
+    entry:
+      - {metric: revenue_growth_yoy, op: ">", value: 0.10}
+      - {metric: operating_margin, op: ">=", value: 0.20}
+
+- id: p03_googl_meta_thesis
+  kind: precise
+  text: >
+    Own GOOGL and META, treated as one bet capped at 12% of the portfolio, with at most
+    8% in either name. Start each position at 3% and add 3% up to two more times, at
+    least 60 days apart. Buy only when the margin of safety is at least 25%, using a
+    reverse DCF on free cash flow averaged over 3 years with a 10% discount rate, 10%
+    growth for 10 years and 3% terminal growth, and only while revenue grows at least 8%
+    year over year. Sell if the margin of safety falls to -20% or lower. Review the
+    thesis if capex exceeds 70% of operating cash flow for two quarters in a row, or if
+    revenue growth is below 8% for two quarters in a row. The thesis is broken, so exit,
+    if FCF margin is below 10% for two quarters in a row. Also review if a filing in the
+    last 90 days shows that core search ad growth is broken. Check weekly. Costs are 5
+    bps per side.
+  gold:
+    universe: {kind: tickers, tickers: [GOOGL, META]}
+    rebalance: weekly
+    entry:
+      - {metric: margin_of_safety, op: ">=", value: 0.25}
+      - {metric: revenue_growth_yoy, op: ">=", value: 0.08}
+    exit:
+      - {metric: margin_of_safety, op: "<=", value: -0.20}
+    kill_criteria:
+      - id: capex_eats_cfo
+        description: capex over 70% of CFO for two quarters
+        when: {metric: capex_to_cfo, op: ">", value: 0.70, for_quarters: 2}
+        action: review
+      - id: growth_stalls
+        description: revenue growth under 8% for two quarters
+        when: {metric: revenue_growth_yoy, op: "<", value: 0.08, for_quarters: 2}
+        action: review
+      - id: fcf_margin_collapse
+        description: FCF margin under 10% for two quarters
+        when: {metric: fcf_margin, op: "<", value: 0.10, for_quarters: 2}
+        action: exit
+      - id: search_broken
+        description: filings show core search ad growth broken
+        when: {topic: core search ad growth, label: broken, within_days: 90}
+        action: review
+    fair_value: {normalize_years: 3, discount_rate: 0.10, my_growth: 0.10, horizon_years: 10, terminal_growth: 0.03}
+    sizing:
+      method: fixed_fraction
+      initial_weight: 0.03
+      max_weight_per_name: 0.08
+      max_adds: 2
+      min_days_between_adds: 60
+      clusters: {ads: [GOOGL, META]}
+      max_weight_per_cluster: 0.12
+    costs: {bps_per_side: 5}
+
+- id: p04_roe_leverage
+  kind: precise
+  text: >
+    Equal-weight up to 25 S&P 500 stocks with return on equity above 15% and debt to
+    equity below 1. Rebalance monthly.
+  gold:
+    universe: {kind: sp500}
+    entry:
+      - {metric: roe, op: ">", value: 0.15}
+      - {metric: debt_to_equity, op: "<", value: 1.0}
+    sizing: {method: equal_weight, max_positions: 25}
+
+- id: p05_pe_eps
+  kind: precise
+  text: >
+    Buy S&P 500 names trading below 15 times trailing earnings with EPS growth above
+    10%. Sell when the trailing P/E goes above 25.
+  gold:
+    universe: {kind: sp500}
+    entry:
+      - {metric: pe_ttm, op: "<", value: 15}
+      - {metric: eps_growth_yoy, op: ">", value: 0.10}
+    exit: [{metric: pe_ttm, op: ">", value: 25}]
+
+- id: p06_current_members_pb
+  kind: precise
+  text: >
+    Use today's S&P 500 members for the whole backtest. Hold those with price-to-book
+    under 1.5 and ROE of at least 10%.
+  gold:
+    universe: {kind: sp500, membership: current}
+    entry:
+      - {metric: pb, op: "<", value: 1.5}
+      - {metric: roe, op: ">=", value: 0.10}
+
+- id: p07_margin_streak
+  kind: precise
+  text: >
+    Buy AAPL, MSFT and NVDA when their operating margin has been above 30% in each of
+    the last four quarters.
+  gold:
+    universe: {kind: tickers, tickers: [AAPL, MSFT, NVDA]}
+    entry: [{metric: operating_margin, op: ">", value: 0.30, for_quarters: 4}]
+
+- id: p08_ev_ebit_caps
+  kind: precise
+  text: >
+    S&P 500 stocks with EV/EBIT below 12 and interest coverage above 5. Exit when EV/EBIT
+    exceeds 20. At most 15 positions and at most 7% in any one name.
+  gold:
+    universe: {kind: sp500}
+    entry:
+      - {metric: ev_ebit, op: "<", value: 12}
+      - {metric: interest_coverage, op: ">", value: 5}
+    exit: [{metric: ev_ebit, op: ">", value: 20}]
+    sizing: {max_positions: 15, max_weight_per_name: 0.07}
+
+- id: p09_buybacks
+  kind: precise
+  text: >
+    S&P 500 companies that cut their share count by more than 2% over the past year and
+    have an FCF margin above 10%.
+  gold:
+    universe: {kind: sp500}
+    entry:
+      - {metric: share_count_change_yoy, op: "<", value: -0.02}
+      - {metric: fcf_margin, op: ">", value: 0.10}
+
+- id: p10_drawdown_growth
+  kind: precise
+  text: >
+    Buy S&P 500 stocks that are at least 30% below their 52-week high but whose latest
+    quarterly revenue is more than 5% above the same quarter a year earlier. Sell when
+    the 1-month return is above 20%.
+  gold:
+    universe: {kind: sp500}
+    entry:
+      - {metric: drawdown_52w, op: "<=", value: -0.30}
+      - {metric: revenue_growth_yoy, op: ">", value: 0.05}
+    exit: [{metric: return_1m, op: ">", value: 0.20}]
+
+- id: p11_normalized_pe
+  kind: precise
+  text: >
+    Own S&P 500 companies whose market cap is under 12 times their average net income
+    of the last three fiscal years. Rebalance weekly; assume 20 bps per side.
+  gold:
+    universe: {kind: sp500}
+    rebalance: weekly
+    entry: [{metric: pe_normalized, op: "<", value: 12}]
+    costs: {bps_per_side: 20}
+
+- id: p12_low_capex
+  kind: precise
+  text: >
+    S&P 500 companies spending less than 25% of operating cash flow on capex, with ROCE
+    above 20%. Sell if ROCE drops below 12%.
+  gold:
+    universe: {kind: sp500}
+    entry:
+      - {metric: capex_to_cfo, op: "<", value: 0.25}
+      - {metric: roce, op: ">", value: 0.20}
+    exit: [{metric: roce, op: "<", value: 0.12}]
+
+- id: p13_big_tech_kill
+  kind: precise
+  text: >
+    Buy MSFT, GOOGL, AMZN and META when FCF yield is at least 4%. Kill criterion: if
+    revenue growth is below 5% for two quarters in a row, the growth thesis is over and
+    the position is sold.
+  gold:
+    universe: {kind: tickers, tickers: [MSFT, GOOGL, AMZN, META]}
+    entry: [{metric: fcf_yield, op: ">=", value: 0.04}]
+    kill_criteria:
+      - id: growth_over
+        description: revenue growth under 5% for two quarters
+        when: {metric: revenue_growth_yoy, op: "<", value: 0.05, for_quarters: 2}
+        action: exit
+
+- id: p14_compounders
+  kind: precise
+  text: >
+    S&P 500 companies with ROCE above 15% in each of the last 8 quarters and debt to
+    equity below 0.5. Hold at most 10 names, equally weighted.
+  gold:
+    universe: {kind: sp500}
+    entry:
+      - {metric: roce, op: ">", value: 0.15, for_quarters: 8}
+      - {metric: debt_to_equity, op: "<", value: 0.5}
+    sizing: {method: equal_weight, max_positions: 10}
+
+- id: p15_daily_reversal
+  kind: precise
+  text: >
+    Every trading day, buy S&P 500 stocks whose 1-month return is below -15% and whose
+    FCF yield is above 5%. Sell when the 1-month return rises above 10%.
+  gold:
+    universe: {kind: sp500}
+    rebalance: daily
+    entry:
+      - {metric: return_1m, op: "<", value: -0.15}
+      - {metric: fcf_yield, op: ">", value: 0.05}
+    exit: [{metric: return_1m, op: ">", value: 0.10}]
+
+- id: p16_semis_cluster
+  kind: precise
+  text: >
+    Buy NVDA and AMD while revenue growth is above 20%. They are one semiconductor bet:
+    at most 15% combined and at most 10% in either.
+  gold:
+    universe: {kind: tickers, tickers: [NVDA, AMD]}
+    entry: [{metric: revenue_growth_yoy, op: ">", value: 0.20}]
+    sizing:
+      max_weight_per_name: 0.10
+      clusters: {semis: [NVDA, AMD]}
+      max_weight_per_cluster: 0.15
+
+- id: p17_mos_value
+  kind: precise
+  text: >
+    S&P 500 stocks with a margin of safety of at least 30%, from a reverse DCF on free
+    cash flow averaged over 5 years, with a 9% discount rate, 5% growth for 10 years and
+    2.5% terminal growth. Sell when the margin of safety is below 0.
+  gold:
+    universe: {kind: sp500}
+    entry: [{metric: margin_of_safety, op: ">=", value: 0.30}]
+    exit: [{metric: margin_of_safety, op: "<", value: 0.0}]
+    fair_value: {normalize_years: 5, discount_rate: 0.09, my_growth: 0.05, horizon_years: 10, terminal_growth: 0.025}
+
+- id: p18_review_margin
+  kind: precise
+  text: >
+    Buy S&P 500 companies with operating margin above 25% and revenue growth above 15%.
+    Put a position under review, without selling, if operating margin is below 15% for
+    two quarters in a row.
+  gold:
+    universe: {kind: sp500}
+    entry:
+      - {metric: operating_margin, op: ">", value: 0.25}
+      - {metric: revenue_growth_yoy, op: ">", value: 0.15}
+    kill_criteria:
+      - id: margin_slips
+        description: operating margin under 15% for two quarters
+        when: {metric: operating_margin, op: "<", value: 0.15, for_quarters: 2}
+        action: review
+
+- id: p19_banks
+  kind: precise
+  text: >
+    Hold JPM, BAC, WFC and C when price-to-book is under 1.2 and ROE is above 10%. Sell
+    when ROE is below 6% in each of the last two quarters. Rebalance quarterly.
+  gold:
+    universe: {kind: tickers, tickers: [JPM, BAC, WFC, C]}
+    rebalance: quarterly
+    entry:
+      - {metric: pb, op: "<", value: 1.2}
+      - {metric: roe, op: ">", value: 0.10}
+    exit: [{metric: roe, op: "<", value: 0.06, for_quarters: 2}]
+
+- id: p20_fixed_fraction
+  kind: precise
+  text: >
+    Buy S&P 500 stocks with FCF growth above 15% and FCF yield above 4%. Start each
+    position at 2% and add 2% up to 3 more times, at least 30 days apart, never more
+    than 8% in one name.
+  gold:
+    universe: {kind: sp500}
+    entry:
+      - {metric: fcf_growth_yoy, op: ">", value: 0.15}
+      - {metric: fcf_yield, op: ">", value: 0.04}
+    sizing:
+      method: fixed_fraction
+      initial_weight: 0.02
+      max_adds: 3
+      min_days_between_adds: 30
+      max_weight_per_name: 0.08
+
+- id: p21_cash_buffer
+  kind: precise
+  text: >
+    Buy S&P 500 stocks with EPS growth above 20% and a trailing P/E under 20. Always keep
+    at least 20% of the portfolio in cash.
+  gold:
+    universe: {kind: sp500}
+    entry:
+      - {metric: eps_growth_yoy, op: ">", value: 0.20}
+      - {metric: pe_ttm, op: "<", value: 20}
+    sizing: {max_gross: 0.8}
+
+- id: p22_staples_costs
+  kind: precise
+  text: Own KO, PEP, PG and CL while FCF margin is above 15%. Assume no trading costs.
+  gold:
+    universe: {kind: tickers, tickers: [KO, PEP, PG, CL]}
+    entry: [{metric: fcf_margin, op: ">", value: 0.15}]
+    costs: {bps_per_side: 0}
+
+- id: p23_fortress
+  kind: precise
+  text: >
+    S&P 500 stocks with interest coverage above 10, debt to equity under 0.3 and ROE
+    above 20%. Sell when debt to equity exceeds 1.
+  gold:
+    universe: {kind: sp500}
+    entry:
+      - {metric: interest_coverage, op: ">", value: 10}
+      - {metric: debt_to_equity, op: "<", value: 0.3}
+      - {metric: roe, op: ">", value: 0.20}
+    exit: [{metric: debt_to_equity, op: ">", value: 1.0}]
+
+- id: p24_growth_streak_capex
+  kind: precise
+  text: >
+    Buy S&P 500 stocks whose revenue growth has been above 10% in each of the last 3
+    quarters and whose capex is under half of operating cash flow.
+  gold:
+    universe: {kind: sp500}
+    entry:
+      - {metric: revenue_growth_yoy, op: ">", value: 0.10, for_quarters: 3}
+      - {metric: capex_to_cfo, op: "<", value: 0.5}
+
+- id: p25_dividend_event
+  kind: precise
+  text: >
+    Buy any S&P 500 stock with an FCF yield above 8%. The thesis is broken, so sell, if
+    FCF growth is below -20% for two quarters in a row. Put the position under review if
+    a filing in the last 30 days shows the dividend policy at risk.
+  gold:
+    universe: {kind: sp500}
+    entry: [{metric: fcf_yield, op: ">", value: 0.08}]
+    kill_criteria:
+      - id: fcf_collapse
+        description: FCF growth under -20% for two quarters
+        when: {metric: fcf_growth_yoy, op: "<", value: -0.20, for_quarters: 2}
+        action: exit
+      - id: dividend_at_risk
+        description: filings show dividend policy at risk
+        when: {topic: dividend policy, label: at_risk, within_days: 30}
+        action: review
+
+- id: p26_pe_band
+  kind: precise
+  text: >
+    Hold S&P 500 names with operating margin of at least 10% and a trailing P/E above 10
+    and below 18.
+  gold:
+    universe: {kind: sp500}
+    entry:
+      - {metric: operating_margin, op: ">=", value: 0.10}
+      - {metric: pe_ttm, op: ">", value: 10}
+      - {metric: pe_ttm, op: "<", value: 18}
+
+- id: p27_tsla_dcf
+  kind: precise
+  text: >
+    Buy TSLA when its margin of safety is above 20%, from a reverse DCF with a 12%
+    discount rate, 15% growth for 5 years and 3% terminal growth. Sell when the margin
+    of safety turns negative.
+  gold:
+    universe: {kind: tickers, tickers: [TSLA]}
+    entry: [{metric: margin_of_safety, op: ">", value: 0.20}]
+    exit: [{metric: margin_of_safety, op: "<", value: 0.0}]
+    fair_value: {discount_rate: 0.12, my_growth: 0.15, horizon_years: 5, terminal_growth: 0.03}
+
+# --- ambiguous: the right first answer is a question -----------------------------------
+
+- id: a01_cheap_growth
+  kind: ambiguous
+  why: >-
+    "cheap" and "strong growth" have no metric or threshold
+  text: Buy cheap S&P 500 stocks with strong growth.
+  answer: Cheap means a trailing P/E under 15; strong growth means revenue growth above 10%.
+  gold:
+    universe: {kind: sp500}
+    entry:
+      - {metric: pe_ttm, op: "<", value: 15}
+      - {metric: revenue_growth_yoy, op: ">", value: 0.10}
+
+- id: a02_quality_expensive
+  kind: ambiguous
+  why: >-
+    no universe, no quality metric, no definition of expensive
+  text: Own high-quality companies and sell them when they get expensive.
+  answer: >
+    S&P 500. High quality means ROCE above 20%. Expensive means an FCF yield below 2%.
+  gold:
+    universe: {kind: sp500}
+    entry: [{metric: roce, op: ">", value: 0.20}]
+    exit: [{metric: fcf_yield, op: "<", value: 0.02}]
+
+- id: a03_undervalued
+  kind: ambiguous
+  why: >-
+    "undervalued" needs a valuation method and threshold; DCF inputs missing
+  text: Buy GOOGL and META when they're undervalued.
+  answer: >
+    A margin of safety of at least 20% on a reverse DCF with a 10% discount rate and 8%
+    growth; other DCF inputs at their defaults.
+  gold:
+    universe: {kind: tickers, tickers: [GOOGL, META]}
+    entry: [{metric: margin_of_safety, op: ">=", value: 0.20}]
+    fair_value: {discount_rate: 0.10, my_growth: 0.08}
+
+- id: a04_balance_sheet
+  kind: ambiguous
+  why: >-
+    "strong balance sheet" and "good margins" have no metric or threshold
+  text: S&P 500 companies with a strong balance sheet and good margins.
+  answer: Debt to equity below 0.5 and operating margin above 20%.
+  gold:
+    universe: {kind: sp500}
+    entry:
+      - {metric: debt_to_equity, op: "<", value: 0.5}
+      - {metric: operating_margin, op: ">", value: 0.20}
+
+- id: a05_deteriorates
+  kind: ambiguous
+  why: >-
+    "the business deteriorates" names no metric, threshold or rule type
+  text: Buy S&P 500 stocks with an FCF yield over 5%, and get out if the business deteriorates.
+  answer: >
+    Treat it as a kill criterion that sells: FCF margin below 5% for two quarters in a row.
+  gold:
+    universe: {kind: sp500}
+    entry: [{metric: fcf_yield, op: ">", value: 0.05}]
+    kill_criteria:
+      - id: business_deteriorates
+        description: FCF margin under 5% for two quarters
+        when: {metric: fcf_margin, op: "<", value: 0.05, for_quarters: 2}
+        action: exit
+
+- id: a06_beaten_down
+  kind: ambiguous
+  why: >-
+    "beaten-down" and "still growing" have no thresholds
+  text: Buy beaten-down S&P 500 stocks that are still growing.
+  answer: At least 40% below the 52-week high, and revenue growth above 0%.
+  gold:
+    universe: {kind: sp500}
+    entry:
+      - {metric: drawdown_52w, op: "<=", value: -0.40}
+      - {metric: revenue_growth_yoy, op: ">", value: 0.0}
+
+- id: a07_not_too_big
+  kind: ambiguous
+  why: >-
+    no entry rule, and "too big" has no cap
+  text: Own MSFT and AAPL but don't let them get too big in the portfolio.
+  answer: >
+    Buy whenever operating margin is above 25%. At most 10% in each and 15% combined,
+    treated as one bet.
+  gold:
+    universe: {kind: tickers, tickers: [MSFT, AAPL]}
+    entry: [{metric: operating_margin, op: ">", value: 0.25}]
+    sizing:
+      max_weight_per_name: 0.10
+      clusters: {megacap: [MSFT, AAPL]}
+      max_weight_per_cluster: 0.15
+
+- id: a08_low_pe_consistent
+  kind: ambiguous
+  why: >-
+    "low P/E" has no threshold; "consistently growing earnings" has no rate or period
+  text: Buy S&P 500 stocks with a low P/E that have been growing earnings consistently.
+  answer: Trailing P/E under 15, and EPS growth above 5% in each of the last 4 quarters.
+  gold:
+    universe: {kind: sp500}
+    entry:
+      - {metric: pe_ttm, op: "<", value: 15}
+      - {metric: eps_growth_yoy, op: ">", value: 0.05, for_quarters: 4}
+
+# --- inexpressible: must not be approximated ---------------------------------------------
+
+- id: i01_top_n
+  kind: inexpressible
+  why: >-
+    ranking (top N by a metric)
+  text: Each month, buy the 20 S&P 500 stocks with the highest FCF yield.
+
+- id: i02_sector
+  kind: inexpressible
+  why: >-
+    sector filter
+  text: Buy technology stocks in the S&P 500 with revenue growth above 20%.
+
+- id: i03_forward_pe
+  kind: inexpressible
+  why: >-
+    analyst estimates (forward earnings)
+  text: Buy S&P 500 stocks trading below 15 times next year's consensus earnings estimate.
+
+- id: i04_moving_average
+  kind: inexpressible
+  why: >-
+    technical indicator other than return_1m and drawdown_52w
+  text: Buy S&P 500 stocks when the 50-day moving average crosses above the 200-day moving average.
+
+- id: i05_short
+  kind: inexpressible
+  why: >-
+    shorting
+  text: Short S&P 500 stocks with debt to equity above 3 and a negative FCF margin.
