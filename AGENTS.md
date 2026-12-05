@@ -57,8 +57,10 @@ A task is done only when all of these hold:
 - Unit tests never touch the network. Use JSON fixtures in `tests/fixtures/`.
   LLM calls are mocked in unit tests. Eval runs make real calls and save their
   outputs under `research/results/` or `evals/`.
-- The LLM provider is the Anthropic SDK. Model IDs come from config or env, never
-  hardcoded inline. Log every LLM call (prompt hash, model, latency, tokens).
+- The LLM provider is set by config (`ASOF_LLM_PROVIDER`: `anthropic`, the default,
+  or `openai`), and all calls go through `core.compiler.llm` (`get_llm()`), each
+  through its official SDK. Model IDs come from config or env, never hardcoded inline.
+  Keep one provider and model per experiment run. Log every LLM call (prompt hash, model, latency, tokens).
 - Keep modules small and the spec small. If a strategy can't be expressed, it
   should fail to compile. Don't grow the schema to fit one example.
 
