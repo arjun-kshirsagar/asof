@@ -180,6 +180,7 @@ Tasks tagged `[human]` are not for agents.
   US equities 2015–2025 (e.g. a university CRSP/WRDS login, or a paid vendor with delisted
   coverage). Add it as a `PriceSource` and re-run `core.ingest.universe_prices --source ...`
   for the missing intervals. The reuse checks apply unchanged.
+  Deferred by the human (2026-12-06): no decision needed until T19.
 - [x] **T09** 8-K events with point-in-time visibility. (a4fb675)
   - The metadata came with T07: 79,527 8-Ks from 747 tickers in 2015–2025, all with
     acceptance times, of which 23,636 are earnings (item 2.02).
@@ -195,10 +196,31 @@ Tasks tagged `[human]` are not for agents.
     only. A 50-filing sample all parsed; 45 of 50 had an EX-99 press release.
 
 ### Engine
-- [ ] **T10** Metrics layer. deps: T03, T05
-  Compute every metric in `core/spec.py` as of a date, in both modes. Derive
-  single quarters from year-to-date values, Q4 as FY minus 9M, and TTM. Unit tests
-  for each derivation using hand-built fixtures.
+- [x] **T10** Metrics layer: `core.metrics.evaluate(conn, cik, symbol, as_of, mode)`. (b960020)
+  - `core.pit.snapshot()` returns every period as known at the date. `core.metrics.panel`
+    (pure code) derives quarters from YTD differences within one concept only, Q4 as
+    FY−9M or FY−(Q1+Q2+Q3), and TTM only over four contiguous quarters.
+  - A year-long period is a fiscal year only if some visible version came from an annual
+    report. Amazon reports TTM in every 10-Q, and Agilent re-filed fiscal years in 8-K recasts.
+  - Market cap = shares × close on the share-count date × total return since then, so
+    splits between filings don't distort valuations. Filers that tag no total share
+    count (Meta) fall back to diluted weighted-average shares.
+  - Ratios with a meaningless denominator (P/E on a loss, growth from a negative base)
+    are `None`, and a condition on `None` is false. Fundamentals older than 200 days
+    count as missing. Prices use bars strictly before the as-of date.
+  - `snapshot.history(metric, n)` gives the last n quarters for `for_quarters` conditions.
+  - Checked against reported figures: Apple FY23 Q4 revenue $89.5B (derived FY−9M), TTM
+    $383.3B; Meta Q3 2025 growth +26.2%; Alphabet Q3 2025 growth +15.9%.
+  - Deviation: `pe_forward_normalized` is renamed `pe_normalized` (market cap / mean net
+    income of the last 3 fiscal years). Forward P/E needs analyst estimates, which we don't have.
+  - Coverage (`python -m core.metrics.coverage` → `data/coverage/metrics.csv`): revenue
+    growth, ROE and share-count change are above 90%. EV/EBIT (46–58%) and interest
+    coverage (~50–56%) are low, because banks and insurers report no operating income and
+    many filers, Apple since 2024 among them, don't tag interest expense. Avoid those two
+    in eval specs, or state the coverage.
+  - Price-metric coverage rises from 80% in 2016 to 97% in 2025. The missing companies
+    are mostly ones that later left the index (T08b), so price-based screens on early
+    years are biased toward survivors until T08b is done.
 - [ ] **T11** Reverse DCF and `margin_of_safety`. deps: T10
   Solve for the growth implied by the price, then compute value at `my_growth`.
   Plain code. Test against a hand-computed case.
