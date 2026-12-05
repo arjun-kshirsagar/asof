@@ -9,6 +9,12 @@ The provider is chosen by config: get_llm() reads ASOF_LLM_PROVIDER (default
   openai     ASOF_OPENAI_MODEL (required, no default), ASOF_OPENAI_EFFORT (default
              high). Credentials: OPENAI_API_KEY. Responses API with strict JSON-schema
              output and store=False.
+  codex      The Codex CLI (`codex exec`) on a ChatGPT plan: no API key, uses the plan's
+             allowance. ASOF_CODEX_MODEL (default: the plan's Codex default),
+             ASOF_CODEX_EFFORT (default high), ASOF_CODEX_TIMEOUT seconds (default 600).
+             Credentials: `codex login`. Codex is an agent with its own system prompt
+             in front of ours, so results are "our prompts inside Codex", not a bare
+             model call; label them that way.
 
 Every call is logged to logs/llm_calls.jsonl: agent, provider, model, prompt hash,
 latency, token usage including cache reads, stop reason. A refusal raises LLMRefused.
@@ -42,6 +48,10 @@ class LLMError(RuntimeError):
 
 class LLMRefused(LLMError):
     pass
+
+
+class LLMUsageLimit(LLMError):
+    """The plan's or account's quota is used up. Not a compile failure: stop and retry later."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -209,7 +219,90 @@ class OpenAILLM:
         return _parse(agent, response.output_text, schema)
 
 
-PROVIDERS = {"anthropic": AnthropicLLM, "openai": OpenAILLM}
+class CodexCLILLM:
+    """Same contract, through `codex exec` with --output-schema.
+
+    Each call runs in a fresh empty temp directory with a read-only sandbox, no
+    persisted session, and the user's Codex config and rules ignored (so no MCP servers,
+    no project AGENTS.md, no model override from config.toml). The prompt goes in on
+    stdin; the final message is read from -o and validated like the other providers.
+    """
+
+    PREAMBLE = ("Answer from this prompt alone. Do not run commands or read files. Your final "
+                "message must be only the JSON object the output schema describes.")
+
+    def __init__(self, model: str | None = None, effort: str | None = None, timeout: int | None = None,
+                 binary: str | None = None):
+        import shutil
+
+        load_env()
+        self.binary = binary or shutil.which("codex")
+        if not self.binary:
+            raise LLMError("codex CLI not found on PATH; install it and run `codex login`")
+        self.model = model or os.environ.get("ASOF_CODEX_MODEL") or None
+        self.effort = effort or os.environ.get("ASOF_CODEX_EFFORT", "high")
+        self.timeout = timeout or int(os.environ.get("ASOF_CODEX_TIMEOUT", "600"))
+        self.calls: list[CallRecord] = []
+
+    def command(self, workdir: str) -> list[str]:
+        cmd = [self.binary, "exec", "--ephemeral", "--skip-git-repo-check", "--sandbox", "read-only",
+               "--ignore-rules", "--ignore-user-config", "--color", "never", "--json",
+               "-C", workdir, "--output-schema", "schema.json", "-o", "out.txt",
+               "-c", f'model_reasoning_effort="{self.effort}"']
+        if self.model:
+            cmd += ["-m", self.model]
+        return cmd + ["-"]
+
+    def ask(self, *, agent: str, system: list[str], user: str, schema: type[T]) -> T:
+        import subprocess
+        import tempfile
+
+        prompt = (f"<instructions>\n{self.PREAMBLE}\n\n" + "\n\n".join(system)
+                  + f"\n</instructions>\n\n{user}")
+        t0 = time.monotonic()
+        with tempfile.TemporaryDirectory(prefix="asof-codex-") as d:
+            Path(d, "schema.json").write_text(json.dumps(strict_schema(schema)))
+            try:
+                proc = subprocess.run(self.command(d), input=prompt, cwd=d, capture_output=True,
+                                      text=True, timeout=self.timeout)
+            except subprocess.TimeoutExpired as e:
+                raise LLMError(f"{agent}: codex timed out after {self.timeout}s") from e
+            out = Path(d, "out.txt")
+            text = out.read_text() if out.exists() else None
+        usage, errors, tool_items = {}, [], 0
+        for line in proc.stdout.splitlines():
+            try:
+                ev = json.loads(line)
+            except json.JSONDecodeError:
+                continue
+            if ev.get("type") == "turn.completed":
+                usage = ev.get("usage") or {}
+            elif ev.get("type") in ("error", "turn.failed"):
+                errors.append(str(ev.get("message") or (ev.get("error") or {}).get("message")))
+            elif ev.get("type") == "item.completed" and (ev.get("item") or {}).get("type") not in (
+                    "agent_message", "reasoning", "error"):
+                tool_items += 1
+        failed = proc.returncode != 0 or (errors and not usage)
+        rec = CallRecord(
+            agent=agent, provider="codex", model=self.model or "codex-default",
+            prompt_hash=prompt_hash(system, user, schema), latency_ms=round((time.monotonic() - t0) * 1000),
+            input_tokens=usage.get("input_tokens", 0),
+            output_tokens=usage.get("output_tokens", 0) + usage.get("reasoning_output_tokens", 0),
+            cache_read_tokens=usage.get("cached_input_tokens", 0) or 0,
+            cache_write_tokens=usage.get("cache_write_input_tokens", 0) or 0,
+            stop_reason="failed" if failed else ("completed" if not tool_items else f"completed_after_{tool_items}_tool_items"),
+        )
+        _record(self.calls, rec)
+        if failed:
+            detail = "; ".join(errors) or proc.stderr.strip()[-500:] or f"exit {proc.returncode}"
+            low = detail.lower()
+            if "usage limit" in low or "rate limit" in low or "429" in low:
+                raise LLMUsageLimit(f"{agent}: codex usage limit: {detail[:300]}")
+            raise LLMError(f"{agent}: codex failed: {detail[:500]}")
+        return _parse(agent, text, schema)
+
+
+PROVIDERS = {"anthropic": AnthropicLLM, "openai": OpenAILLM, "codex": CodexCLILLM}
 
 
 def get_llm(provider: str | None = None) -> LLM:

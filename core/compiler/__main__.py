@@ -1,4 +1,4 @@
-"""python -m core.compiler "Own S&P 500 names with FCF yield above 6%..." [--answer "Q" "A"]... [--no-verify] [--provider openai]
+"""python -m core.compiler "Own S&P 500 names with FCF yield above 6%..." [--answer "Q" "A"]... [--no-verify] [--provider anthropic|openai|codex]
 
 Makes real LLM calls (3-6 per strategy). Prints the question, or the spec as YAML plus
 the verifier's back-translation and the assumptions for you to confirm.
@@ -16,7 +16,7 @@ def main() -> None:
     p.add_argument("text")
     p.add_argument("--answer", nargs=2, action="append", metavar=("QUESTION", "ANSWER"), default=[])
     p.add_argument("--no-verify", action="store_true")
-    p.add_argument("--provider", choices=["anthropic", "openai"], help="default: ASOF_LLM_PROVIDER or anthropic")
+    p.add_argument("--provider", choices=["anthropic", "openai", "codex"], help="default: ASOF_LLM_PROVIDER or anthropic")
     args = p.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
     llm = get_llm(args.provider)

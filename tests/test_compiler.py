@@ -7,7 +7,8 @@ import pytest
 
 from core.compiler import (ClarifierOut, DrafterOut, VerifierOut, compile_strategy)
 from core.compiler import llm as llm_mod
-from core.compiler.llm import AnthropicLLM, LLMError, LLMRefused, OpenAILLM, get_llm
+from core.compiler.llm import (AnthropicLLM, CodexCLILLM, LLMError, LLMRefused, LLMUsageLimit, OpenAILLM,
+                               get_llm)
 from core.compiler.wire import WireStrategy, strict_schema, to_strategy
 from core.spec import Strategy
 
@@ -320,9 +321,85 @@ def test_get_llm_picks_provider_from_env(monkeypatch):
     monkeypatch.setattr(llm_mod, "load_env", lambda: None)
     monkeypatch.setitem(llm_mod.PROVIDERS, "anthropic", lambda: "A")
     monkeypatch.setitem(llm_mod.PROVIDERS, "openai", lambda: "O")
+    monkeypatch.setitem(llm_mod.PROVIDERS, "codex", lambda: "C")
     monkeypatch.delenv("ASOF_LLM_PROVIDER", raising=False)
     assert get_llm() == "A"
     monkeypatch.setenv("ASOF_LLM_PROVIDER", "OpenAI")
-    assert get_llm() == "O" and get_llm("anthropic") == "A"
+    assert get_llm() == "O" and get_llm("anthropic") == "A" and get_llm("codex") == "C"
     with pytest.raises(LLMError, match="unknown"):
         get_llm("gemini")
+
+
+# --- Codex CLI, faked subprocess ---------------------------------------------------------
+
+def fake_codex(monkeypatch, *, final=None, events=None, returncode=0, stderr=""):
+    import subprocess
+    seen = {}
+
+    def run(cmd, *, input, cwd, capture_output, text, timeout):
+        from pathlib import Path
+        seen.update(cmd=cmd, input=input, cwd=cwd, schema=json.loads(Path(cwd, "schema.json").read_text()))
+        if final is not None:
+            Path(cwd, "out.txt").write_text(final)
+        evs = events if events is not None else [
+            {"type": "thread.started"}, {"type": "turn.started"},
+            {"type": "item.completed", "item": {"type": "agent_message", "text": final}},
+            {"type": "turn.completed", "usage": {"input_tokens": 18000, "cached_input_tokens": 9000,
+                                                 "cache_write_input_tokens": 0, "output_tokens": 40,
+                                                 "reasoning_output_tokens": 200}}]
+        return SimpleNamespace(returncode=returncode, stderr=stderr,
+                               stdout="\n".join(json.dumps(e) for e in evs))
+    monkeypatch.setattr(subprocess, "run", run)
+    return seen
+
+
+@pytest.fixture
+def codex(monkeypatch, tmp_path):
+    monkeypatch.setattr(llm_mod, "LOG_PATH", tmp_path / "calls.jsonl")
+    monkeypatch.setattr(llm_mod, "load_env", lambda: None)
+    monkeypatch.delenv("ASOF_CODEX_MODEL", raising=False)
+    return CodexCLILLM(binary="/usr/bin/codex-fake"), tmp_path / "calls.jsonl"
+
+
+def test_codex_call_is_isolated_and_logged(codex, monkeypatch):
+    c, log_path = codex
+    seen = fake_codex(monkeypatch, final=CLEAR.model_dump_json())
+    assert c.ask(agent="clarifier", system=["REF", "ROLE"], user="text", schema=ClarifierOut) == CLEAR
+    cmd = seen["cmd"]
+    for flag in ("--ephemeral", "--ignore-user-config", "--ignore-rules", "--skip-git-repo-check", "--json"):
+        assert flag in cmd
+    assert cmd[cmd.index("--sandbox") + 1] == "read-only" and cmd[-1] == "-"
+    assert cmd[cmd.index("-C") + 1] == seen["cwd"] and "asof-codex-" in seen["cwd"]   # empty temp dir
+    assert 'model_reasoning_effort="high"' in cmd and "-m" not in cmd                   # plan default model
+    assert seen["schema"] == strict_schema(ClarifierOut)
+    assert seen["input"].index("REF") < seen["input"].index("ROLE") < seen["input"].index("text")
+    rec = json.loads(log_path.read_text().splitlines()[0])
+    assert (rec["provider"], rec["model"], rec["input_tokens"], rec["output_tokens"], rec["cache_read_tokens"]) \
+        == ("codex", "codex-default", 18000, 240, 9000)
+
+
+def test_codex_model_from_env(monkeypatch, tmp_path):
+    monkeypatch.setattr(llm_mod, "LOG_PATH", tmp_path / "calls.jsonl")
+    monkeypatch.setenv("ASOF_CODEX_MODEL", "some-codex-model")
+    seen = fake_codex(monkeypatch, final=CLEAR.model_dump_json())
+    CodexCLILLM(binary="x").ask(agent="a", system=["R"], user="u", schema=ClarifierOut)
+    assert seen["cmd"][seen["cmd"].index("-m") + 1] == "some-codex-model"
+
+
+def test_codex_failures(codex, monkeypatch):
+    c, _ = codex
+    fail = [{"type": "turn.failed", "error": {"message": "model_not_found"}}]
+    fake_codex(monkeypatch, events=fail, returncode=1)
+    with pytest.raises(LLMError, match="model_not_found"):
+        c.ask(agent="drafter", system=["R"], user="u", schema=ClarifierOut)
+    fake_codex(monkeypatch, events=[{"type": "error", "message": "You've hit your usage limit."}], returncode=1)
+    with pytest.raises(LLMUsageLimit):
+        c.ask(agent="drafter", system=["R"], user="u", schema=ClarifierOut)
+    fake_codex(monkeypatch, final='{"needs_clarification": "maybe"}')
+    with pytest.raises(LLMError, match="did not match"):
+        c.ask(agent="drafter", system=["R"], user="u", schema=ClarifierOut)
+
+
+def test_usage_limit_is_not_a_compile_result():
+    with pytest.raises(LLMUsageLimit):
+        run([("clarifier", LLMUsageLimit("clarifier: usage limit"))])

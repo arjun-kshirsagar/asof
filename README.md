@@ -296,6 +296,19 @@ Tasks tagged `[human]` are not for agents.
     provider. Its request shape is tested against a mocked SDK only: the strict schema
     hasn't been tried against the live OpenAI API yet, so do one live compile before
     the first eval run on it. Rule: one provider and model per experiment run.
+  - Third provider, `codex`: `codex exec` on the human's ChatGPT plan, with no API key.
+    Each call runs in an empty temp dir with a read-only sandbox, `--ephemeral`,
+    and the user's Codex config and rules ignored. The user's `config.toml` set a
+    model ChatGPT accounts can't use, and loaded MCP servers. Output goes through
+    `--output-schema`; tokens come from the `turn.completed` event. Codex adds about
+    20k tokens of its own prompt per call, and results mean "our prompts inside
+    Codex". Quota errors raise `LLMUsageLimit`, which stops the compile instead of
+    being scored as a failure.
+  - First live Codex compile (p01-like text): the schema was accepted and the drafter
+    matched the gold, but the clarifier asked about index membership (which has a
+    documented default), and the verifier flagged sizing defaults as mismatches on
+    all 3 drafts, so the compile failed. No prompt was changed in response; that's
+    the human's call before T15b.
   - Tests use a scripted fake LLM and a mocked SDK. The first live run caught what
     mocks couldn't: the API rejected the drafter schema ("compiled grammar is too
     large", 28 `anyOf` branches). Conditions are now one flat object with a `kind`,

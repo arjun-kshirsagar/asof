@@ -23,7 +23,7 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, ValidationError
 
-from core.compiler.llm import LLM, LLMError
+from core.compiler.llm import LLM, LLMError, LLMUsageLimit
 from core.compiler.prompts import CLARIFIER, DRAFTER, REFERENCE, VERIFIER
 from core.compiler.wire import WireStrategy, from_strategy, to_strategy
 from core.spec import Strategy
@@ -160,6 +160,8 @@ def compile_strategy(
         res.status = "failed"
         res.reason = f"no faithful, valid spec after {max_drafts} drafts"
         return res
+    except LLMUsageLimit:
+        raise  # quota, not a compile result: the caller should stop
     except LLMError as e:
         res.status, res.reason = "failed", str(e)
         return res
