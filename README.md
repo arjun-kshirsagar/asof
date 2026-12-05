@@ -258,10 +258,17 @@ Tasks tagged `[human]` are not for agents.
     history 2016–2025, monthly, 30 names, about 50 s and 469 trades. About 10% of
     member-days can't be resolved to a company and price series (`notes["unresolved_member_days"]`),
     mostly the T08b leavers.
-- [ ] **T13** Statistics module. deps: T12
-  Sharpe, max drawdown, a block bootstrap CI on any difference between two return
-  series, and the deflated Sharpe ratio (Bailey & López de Prado) given N trials.
-  Tested against known values.
+- [x] **T13** Statistics module, `core.stats`. (a8e0ff9)
+  - `sharpe`, `cagr`, `max_drawdown` and `skew_kurtosis` are checked against hand-computed values.
+  - `paired_block_bootstrap(a, b, stat)` gives percentile CIs for any statistic of two
+    return series over the same days, plus the share of draws at or below 0. Both
+    series are resampled with the same circular blocks (default length n^(1/3)), and
+    `paired_returns()` aligns two backtests' equity curves. Simulated coverage of a 90%
+    CI is within 83–96%.
+  - `deflated_sharpe(r, trial_sharpes)` follows Bailey & López de Prado (2014). The
+    expected maximum Sharpe of N trials is checked against simulation (within 5% for
+    N = 10, 100, 1000), and the probabilistic Sharpe ratio against the closed form in
+    the normal case. Sharpe ratios passed in are per-period, not annualized.
 
 ### Compiler
 - [ ] **T14** Multi-agent compiler. deps: T04
