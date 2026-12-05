@@ -89,17 +89,24 @@ class AnthropicLLM:
         # agent's role prompt follows it.
         blocks = [{"type": "text", "text": s} for s in system]
         blocks[0]["cache_control"] = {"type": "ephemeral"}
+        import anthropic
+
         t0 = time.monotonic()
-        response = self.client.beta.messages.create(
-            model=self.model,
-            max_tokens=self.max_tokens,
-            system=blocks,
-            messages=[{"role": "user", "content": user}],
-            output_config={"effort": self.effort,
-                           "format": {"type": "json_schema", "schema": strict_schema(schema)}},
-            betas=[FALLBACK_BETA],
-            fallbacks="default",
-        )
+        try:
+            response = self.client.beta.messages.create(
+                model=self.model,
+                max_tokens=self.max_tokens,
+                system=blocks,
+                messages=[{"role": "user", "content": user}],
+                output_config={"effort": self.effort,
+                               "format": {"type": "json_schema", "schema": strict_schema(schema)}},
+                betas=[FALLBACK_BETA],
+                fallbacks="default",
+            )
+        except anthropic.APIStatusError as e:
+            raise LLMError(f"{agent}: API error {e.status_code}: {e.message}") from e
+        except anthropic.APIConnectionError as e:
+            raise LLMError(f"{agent}: connection error: {e}") from e
         u = response.usage
         rec = CallRecord(
             agent=agent, model=response.model, prompt_hash=prompt_hash(system, user, schema),

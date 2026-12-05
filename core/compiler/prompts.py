@@ -11,7 +11,7 @@ import re
 
 import core.backtest as backtest
 import core.metrics as metrics
-from core.spec import FUNDAMENTAL_METRICS, PRICE_METRICS
+from core.spec import FUNDAMENTAL_METRICS, PRICE_METRICS, Costs, FairValue, Sizing, Strategy
 
 
 def _metric_lines() -> str:
@@ -24,6 +24,17 @@ def _metric_lines() -> str:
         elif out and re.match(r"^\s{20,}\S", line) and not line.strip().startswith("Conventions"):
             out[-1] += " " + line.strip()
     return "\n".join(out)
+
+
+def _defaults() -> str:
+    """Spec defaults, read from the models so the prompt can't drift from the code."""
+    def fmt(model, skip=()):
+        return ", ".join(f"{k} {f.default if f.default_factory is None else f.default_factory()}"
+                         for k, f in model.model_fields.items()
+                         if k not in skip and not f.is_required())
+    return (f"Sizing defaults: {fmt(Sizing)}. Fair value defaults: {fmt(FairValue, ('method', 'cash_flow'))}. "
+            f"Rebalance defaults to {Strategy.model_fields['rebalance'].default}, "
+            f"bps_per_side to {Costs.model_fields['bps_per_side'].default}.")
 
 
 def _section(doc: str, start: str, end: str | None = None) -> str:
@@ -121,8 +132,14 @@ DRAFTER = """\
 # Your role: drafter
 
 Write the spec for the strategy text. Use only what the text says plus the documented
-defaults; use null for anything not stated so the default applies. Never invent a
-threshold, a cap or a kill criterion the text doesn't contain.
+defaults. Never invent a threshold, a cap or a kill criterion the text doesn't contain.
+
+Spec shape: fair_value and sizing are null when the text says nothing about them (all
+defaults apply). When the text sets any field of a block, fill in every field of that
+block, using the documented default for each field the text doesn't set.
+""" + _defaults() + """ Universe membership defaults to
+"historical" and tickers to [] for sp500. Each condition has kind "metric" (fill metric, op, value, for_quarters; null the
+event fields) or "event" (fill topic, label, within_days; null the metric fields).
 
 Map words to metrics carefully: "FCF yield" is fcf_yield, "cheap on P/E" needs a
 number, "margin of safety of X%" is margin_of_safety >= X with a fair_value block,

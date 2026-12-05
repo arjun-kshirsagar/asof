@@ -14,14 +14,19 @@ from core.spec import Strategy
 ENGLISH = "Own GOOGL and META, treated as one bet capped at 12%, while revenue grows over 8%."
 
 
+def cond(metric, op, value, for_quarters=None):
+    return {"kind": "metric", "metric": metric, "op": op, "value": value, "for_quarters": for_quarters,
+            "topic": None, "label": None, "within_days": None}
+
+
 def wire(**over) -> dict:
     base = {
-        "name": "big_tech", "rebalance": None, "fair_value": None, "costs": None, "exit": [],
-        "universe": {"kind": "tickers", "tickers": ["GOOGL", "META"], "membership": None},
-        "entry": [{"metric": "revenue_growth_yoy", "op": ">", "value": 0.08, "for_quarters": None}],
+        "name": "big_tech", "rebalance": "monthly", "fair_value": None, "bps_per_side": 10, "exit": [],
+        "universe": {"kind": "tickers", "tickers": ["GOOGL", "META"], "membership": "historical"},
+        "entry": [cond("revenue_growth_yoy", ">", 0.08)],
         "kill_criteria": [],
-        "sizing": {"method": None, "max_positions": None, "initial_weight": 0.03, "max_weight_per_name": 0.08,
-                   "max_adds": None, "min_days_between_adds": None, "max_gross": None,
+        "sizing": {"method": "equal_weight", "max_positions": 20, "initial_weight": 0.03,
+                   "max_weight_per_name": 0.08, "max_adds": 2, "min_days_between_adds": 60, "max_gross": 1.0,
                    "clusters": [{"name": "ads", "tickers": ["GOOGL", "META"]}], "max_weight_per_cluster": 0.12},
     }
     base.update(over)
@@ -64,7 +69,7 @@ def test_happy_path_compiles_and_converts_clusters():
     assert res.status == "compiled"
     assert res.spec.sizing.clusters == {"ads": ["GOOGL", "META"]}
     assert res.spec.description == ENGLISH            # original text, set by code
-    assert res.spec.rebalance == "monthly"             # null -> spec default
+    assert res.spec.costs.bps_per_side == 10
     assert res.assumptions == ["monthly rebalance (default)"]
     assert [c["agent"] for c in fake.calls] == ["clarifier", "drafter", "verifier"]
     assert all(c["system"][0] == fake.calls[0]["system"][0] for c in fake.calls)  # shared cached prefix
@@ -87,7 +92,7 @@ def test_clarifications_are_passed_to_every_agent():
 
 def test_spec_validation_errors_go_back_to_the_drafter():
     bad = drafted(kill_criteria=[{"id": "down", "description": "x", "action": "exit",
-                                  "when": {"metric": "drawdown_52w", "op": "<", "value": -0.3, "for_quarters": None}}])
+                                  "when": cond("drawdown_52w", "<", -0.3)}])
     res, fake = run([("clarifier", CLEAR), ("drafter", bad), ("drafter", drafted()), ("verifier", FAITHFUL)])
     assert res.status == "compiled" and res.drafts == 2
     assert "not the price" in fake.calls[2]["user"]
@@ -156,21 +161,40 @@ def test_strict_schema_is_closed_and_fully_required():
 
 def test_wire_covers_every_strategy_field():
     # If Strategy gains a field, the wire model (and so the LLM) must learn about it.
-    assert set(Strategy.model_fields) - {"description"} == set(WireStrategy.model_fields)
     from core.spec import FairValue, Sizing, Universe
     from core.compiler.wire import WireFairValue, WireSizing, WireUniverse
-    for spec_m, wire_m in ((FairValue, WireFairValue), (Sizing, WireSizing), (Universe, WireUniverse)):
-        assert set(spec_m.model_fields) - {"method"} <= set(wire_m.model_fields) | {"method"}
+    assert set(Strategy.model_fields) - {"description", "costs"} == set(WireStrategy.model_fields) - {"bps_per_side"}
+    assert set(Sizing.model_fields) == set(WireSizing.model_fields)
+    assert set(Universe.model_fields) == set(WireUniverse.model_fields)
+    assert set(FairValue.model_fields) - {"method", "cash_flow"} == set(WireFairValue.model_fields)
 
 
-def test_example_spec_round_trips_through_wire():
-    from core.spec import load_spec
-    s = load_spec("specs/examples/big_tech_ai_capex.yaml")
-    d = s.model_dump(mode="json")
-    d["sizing"]["clusters"] = [{"name": k, "tickers": v} for k, v in d["sizing"]["clusters"].items()]
-    d.pop("description")
-    d["fair_value"].pop("method")
-    assert to_strategy(WireStrategy.model_validate(d), s.description) == s
+def test_event_conditions_round_trip():
+    ev = {"kind": "event", "metric": None, "op": None, "value": None, "for_quarters": None,
+          "topic": "core search ad growth", "label": "broken", "within_days": 90}
+    w = WireStrategy.model_validate(wire(kill_criteria=[{"id": "search", "description": "x",
+                                                         "action": "review", "when": ev}]))
+    k = to_strategy(w, "x").kill_criteria[0]
+    assert (k.when.topic, k.when.label, k.when.within_days) == ("core search ad growth", "broken", 90)
+
+
+def test_metric_condition_missing_fields_is_a_validation_error():
+    from pydantic import ValidationError
+    w = WireStrategy.model_validate(wire(entry=[{**cond("pe_ttm", "<", 15), "op": None}]))
+    with pytest.raises(ValidationError):
+        to_strategy(w, "x")
+
+
+def test_prompt_defaults_come_from_the_spec():
+    from core.compiler.prompts import DRAFTER
+    assert "max_positions 20" in DRAFTER and "bps_per_side to 10.0" in DRAFTER
+
+
+def test_schema_stays_small():
+    # The API rejected an earlier schema ("compiled grammar is too large") at 28 anyOf
+    # branches; 11 is accepted. Keep new fields from growing it back.
+    s = json.dumps(strict_schema(DrafterOut))
+    assert s.count("anyOf") <= 11
 
 
 # --- real client, mocked SDK -----------------------------------------------------------

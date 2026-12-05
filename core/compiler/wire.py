@@ -20,42 +20,37 @@ class _W(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
 
-class WireMetricCondition(_W):
-    metric: MetricName
-    op: Op
-    value: float
+class WireCondition(_W):
+    """Flat on purpose: a union of two condition types made the compiled grammar too large."""
+    kind: Literal["metric", "event"]
+    metric: MetricName | None
+    op: Op | None
+    value: float | None
     for_quarters: int | None
-
-
-class WireEventCondition(_W):
-    topic: str
-    label: Literal["intact", "at_risk", "broken"]
+    topic: str | None
+    label: Literal["intact", "at_risk", "broken"] | None
     within_days: int | None
-
-
-WireCondition = WireMetricCondition | WireEventCondition
 
 
 class WireUniverse(_W):
     kind: Literal["sp500", "tickers"]
-    tickers: list[str] | None
-    membership: Literal["historical", "current"] | None
+    tickers: list[str]
+    membership: Literal["historical", "current"]
 
 
 class WireKillCriterion(_W):
     id: str
     description: str
     when: WireCondition
-    action: Literal["review", "exit"] | None
+    action: Literal["review", "exit"]
 
 
 class WireFairValue(_W):
-    cash_flow: Literal["fcf"] | None
-    normalize_years: int | None
+    normalize_years: int
     discount_rate: float
     my_growth: float
-    horizon_years: int | None
-    terminal_growth: float | None
+    horizon_years: int
+    terminal_growth: float
 
 
 class WireCluster(_W):
@@ -64,31 +59,37 @@ class WireCluster(_W):
 
 
 class WireSizing(_W):
-    method: Literal["equal_weight", "fixed_fraction"] | None
-    max_positions: int | None
-    initial_weight: float | None
-    max_weight_per_name: float | None
-    max_adds: int | None
-    min_days_between_adds: int | None
-    clusters: list[WireCluster] | None
-    max_weight_per_cluster: float | None
-    max_gross: float | None
-
-
-class WireCosts(_W):
-    bps_per_side: float | None
+    method: Literal["equal_weight", "fixed_fraction"]
+    max_positions: int
+    initial_weight: float
+    max_weight_per_name: float
+    max_adds: int
+    min_days_between_adds: int
+    clusters: list[WireCluster]
+    max_weight_per_cluster: float
+    max_gross: float
 
 
 class WireStrategy(_W):
+    """Optional blocks are nullable as a whole (null = all defaults); inside a block every
+    field is explicit, which keeps the grammar small and leaves nothing implicit."""
     name: str
     universe: WireUniverse
-    rebalance: Literal["daily", "weekly", "monthly", "quarterly"] | None
+    rebalance: Literal["daily", "weekly", "monthly", "quarterly"]
     entry: list[WireCondition]
     exit: list[WireCondition]
     kill_criteria: list[WireKillCriterion]
     fair_value: WireFairValue | None
     sizing: WireSizing | None
-    costs: WireCosts | None
+    bps_per_side: float
+
+
+def _condition(c: dict) -> dict:
+    if c["kind"] == "metric":
+        keys = ("metric", "op", "value", "for_quarters")
+    else:
+        keys = ("topic", "label", "within_days")
+    return {k: c[k] for k in keys if c.get(k) is not None}
 
 
 def _drop_none(x: Any) -> Any:
@@ -101,12 +102,16 @@ def _drop_none(x: Any) -> Any:
 
 def to_strategy(wire: WireStrategy, english: str) -> Strategy:
     """Raises pydantic.ValidationError with the spec's own messages if the draft is invalid."""
-    d = _drop_none(wire.model_dump())
-    sizing = d.get("sizing")
-    if sizing and "clusters" in sizing:
-        sizing["clusters"] = {c["name"]: c["tickers"] for c in sizing["clusters"]}
+    d = wire.model_dump()
+    d["entry"] = [_condition(c) for c in d["entry"]]
+    d["exit"] = [_condition(c) for c in d["exit"]]
+    for k in d["kill_criteria"]:
+        k["when"] = _condition(k["when"])
+    if d["sizing"] is not None:
+        d["sizing"]["clusters"] = {c["name"]: c["tickers"] for c in d["sizing"]["clusters"]}
+    d["costs"] = {"bps_per_side": d.pop("bps_per_side")}
     d["description"] = english
-    return Strategy.model_validate(d)
+    return Strategy.model_validate(_drop_none(d))
 
 
 def from_strategy(spec: Strategy) -> dict:
