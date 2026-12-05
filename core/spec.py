@@ -57,6 +57,12 @@ class MetricCondition(_Strict):
     value: float
     for_quarters: int = Field(1, ge=1, le=8, description="must hold for N consecutive quarters")
 
+    @model_validator(mode="after")
+    def _quarters_need_fundamentals(self):
+        if self.for_quarters > 1 and self.metric in PRICE_METRICS:
+            raise ValueError(f"for_quarters applies to fundamental metrics only, not '{self.metric}'")
+        return self
+
 
 class EventCondition(_Strict):
     """An LLM label on a filing, matched against a named topic. The LLM only labels; this rule decides."""
@@ -85,7 +91,9 @@ class FairValue(_Strict):
     """Inputs for a reverse DCF: solve for the growth the price implies, compare with my_growth."""
 
     method: Literal["reverse_dcf"] = "reverse_dcf"
-    cash_flow: Literal["fcf", "owner_earnings", "nopat"] = "fcf"
+    # Only free cash flow to equity, valued against market cap. Owner earnings needs
+    # maintenance capex (not reported) and NOPAT needs EV (low coverage); see core.valuation.
+    cash_flow: Literal["fcf"] = "fcf"
     normalize_years: int = Field(3, ge=1, le=10, description="average base cash flow over N years")
     discount_rate: float = Field(..., gt=0, lt=0.3)
     my_growth: float = Field(..., gt=-0.5, lt=1.0, description="growth you believe, over horizon")

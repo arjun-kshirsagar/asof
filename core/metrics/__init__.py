@@ -197,6 +197,7 @@ class MetricSnapshot:
     quarter: date | None              # latest quarter used for fundamentals
     values: dict[str, float | None]
     panel: Panel
+    market_cap: float | None = None
 
     def value(self, metric: str) -> float | None:
         return self.values.get(metric)
@@ -215,17 +216,17 @@ def fundamentals(panel: Panel, as_of: date) -> tuple[date | None, dict[str, floa
 
 
 def price_metrics(panel: Panel, q: date | None, bars: list[PriceBar], share_bar: PriceBar | None,
-                  shares: Decimal | None, as_of: date) -> dict[str, float | None]:
+                  shares: Decimal | None, as_of: date) -> tuple[dict[str, float | None], Decimal | None]:
     out: dict[str, float | None] = {m: None for m in PRICE_METRICS if m not in NOT_HERE}
     if not bars or (as_of - bars[-1].date).days > PRICE_STALE_DAYS:
-        return out
+        return out, None
     last = bars[-1]
     if len(bars) > 21:
         out["return_1m"] = float(last.adj_close / bars[-22].adj_close) - 1
     if len(bars) >= 252:
         out["drawdown_52w"] = float(last.adj_close / max(b.adj_close for b in bars[-252:])) - 1
     if q is None or shares is None or share_bar is None:
-        return out
+        return out, None
     mcap = market_cap(shares, share_bar, last)
     ni_ttm = panel.ttm("net_income", q)
     out["pe_ttm"] = _ratio(mcap, ni_ttm)
@@ -237,7 +238,28 @@ def price_metrics(panel: Panel, q: date | None, bars: list[PriceBar], share_bar:
         out["ev_ebit"] = _ratio(mcap + debt - cash, panel.ttm("operating_income", q))
     out["fcf_yield"] = _ratio(_fcf_ttm(panel, q), mcap)
     out["pb"] = _ratio(mcap, panel.instant("equity", q))
-    return out
+    return out, mcap
+
+
+def compute(
+    panel: Panel,
+    as_of: date,
+    mode: Mode,
+    bars: list[PriceBar],
+    share_bar_on_or_before: Callable[[date], PriceBar | None],
+) -> MetricSnapshot:
+    """Pure: metrics from a panel and the price bars strictly before as_of (oldest first,
+    at least 252 of them if available). Shared by evaluate() and the backtester."""
+    assert not bars or bars[-1].date < as_of, "bars must end before as_of"
+    q, values = fundamentals(panel, as_of)
+    share_bar = shares = None
+    sh = _shares_at(panel, q) if q else None
+    if sh and bars:
+        shares = sh[1]
+        share_bar = share_bar_on_or_before(min(sh[0], bars[-1].date))
+    pm, mcap = price_metrics(panel, q, bars, share_bar, shares, as_of)
+    values |= pm
+    return MetricSnapshot(as_of, mode, q, values, panel, _f(mcap))
 
 
 async def evaluate(
@@ -251,17 +273,15 @@ async def evaluate(
 ) -> MetricSnapshot:
     source = source or os.environ.get("ASOF_PRICE_SOURCE", "yfinance")
     panel = build_panel(await snapshot(conn, cik, panel_concepts(), as_of, mode=mode))
-    q, values = fundamentals(panel, as_of)
     bars: list[PriceBar] = []
-    share_bar = shares = None
+    share_bar: PriceBar | None = None
     if symbol:
         bars = await bars_before(conn, symbol, as_of, 260, source)
+        q, _ = fundamentals(panel, as_of)
         sh = _shares_at(panel, q) if q else None
         if sh and bars:
-            shares = sh[1]
             share_bar = await bar_on_or_before(conn, symbol, min(sh[0], bars[-1].date), source)
-    values |= price_metrics(panel, q, bars, share_bar, shares, as_of)
-    return MetricSnapshot(as_of, mode, q, values, panel)
+    return compute(panel, as_of, mode, bars, lambda d: share_bar)
 
 
 COMPUTED = set(FUNDAMENTAL) | (set(PRICE_METRICS) - NOT_HERE)
