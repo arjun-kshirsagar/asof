@@ -287,9 +287,13 @@ Tasks tagged `[human]` are not for agents.
     `ASOF_LLM_MODEL` / `ASOF_LLM_EFFORT` (defaults `claude-opus-5-5`, `high`),
     server-side refusal fallbacks (`fallbacks: "default"`), and one JSONL line per call
     in `logs/llm_calls.jsonl`: agent, model, prompt hash, latency, tokens and cache reads.
-  - Tests use a scripted fake LLM and a mocked SDK. **The compiler hasn't been run
-    against the live API yet** (no credentials on the dev machine). T15 is the first
-    real run.
+  - Tests use a scripted fake LLM and a mocked SDK. The first live run caught what
+    mocks couldn't: the API rejected the drafter schema ("compiled grammar is too
+    large", 28 `anyOf` branches). Conditions are now one flat object with a `kind`,
+    and optional blocks are nullable only as a whole (11 branches). A test caps the
+    count. Live result on a precise strategy: compiled, faithful spec, 3 calls, about
+    22 s, $0.09 including cache writes. Each agent's cached prefix includes its output
+    schema, so caching works per agent, not across agents.
   - Deviation: the clarifier runs before drafting too, not only after the verifier,
     so precise-looking but vague text ("cheap", "high quality") gets asked about
     before any spec exists.
