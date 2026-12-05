@@ -233,11 +233,31 @@ Tasks tagged `[human]` are not for agents.
   - Example (10% discount, 10% growth, 3-year base): in November 2025 the price implied
     19.1% annual FCF growth for Alphabet, 14.6% for Meta and 16.3% for Apple. In April 2025
     it implied 12.1% for Alphabet.
-- [ ] **T12** Backtester. deps: T10, T11, T06
-  Vectorized and daily. Supports rebalance frequency, entry (all), exit (any),
-  kill criteria, sizing caps, clusters, adds, and flat costs. Runs any spec in
-  either mode. Outputs a daily equity curve, trades and per-period returns.
-  Includes a test that a strategy cannot see a value before it is filed.
+- [x] **T12** Backtester: `core.backtest.run(conn, spec, start, end, mode=...)`. (d396954)
+  - Timing: a rebalance on day D uses filings filed before D and price bars before D,
+    and trades at D's adjusted open. Positions are marked at the adjusted close. Tests
+    check both: a buy can't happen before the day after the filing (NAIVE buys 36 days
+    earlier in the fixture), and a price move on D can't trigger a trade on D.
+  - `core.pit.FactHistory` loads a company's facts once and applies the snapshot rule in
+    memory. A test checks it agrees with the SQL `snapshot()` across dates in both
+    modes. The latest panel per company is rebuilt only when a new fact becomes visible.
+  - Decisions the spec doesn't make, chosen here:
+    - candidates are ranked by market cap, largest first
+    - a `review` kill criterion blocks adds but keeps the position (no human in a backtest)
+    - names that leave the index are sold
+    - `membership: current` uses the members at the end date, resolved to their latest
+      company and price series
+    - GOOG/GOOGL-style duplicates are collapsed to one company
+    - in `equal_weight`, adds don't apply, and drift under 0.5% of equity is not traded
+    - `fixed_fraction` trims positions above `max_weight_per_name`
+  - Delistings: a held name with no bars for 5 trading days is sold at its last price.
+    Real proceeds (acquisition premium, bankruptcy) are unknown, which biases results.
+  - Event conditions raise `EventsUnavailable` until T16 provides an `EventLabels` source,
+    rather than being silently ignored.
+  - Smoke run, PIT only, before any naive comparison (T18 pre-registers that): S&P 500
+    history 2016–2025, monthly, 30 names, about 50 s and 469 trades. About 10% of
+    member-days can't be resolved to a company and price series (`notes["unresolved_member_days"]`),
+    mostly the T08b leavers.
 - [ ] **T13** Statistics module. deps: T12
   Sharpe, max drawdown, a block bootstrap CI on any difference between two return
   series, and the deflated Sharpe ratio (Bailey & López de Prado) given N trials.
