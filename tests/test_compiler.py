@@ -7,7 +7,7 @@ import pytest
 
 from core.compiler import (ClarifierOut, DrafterOut, VerifierOut, compile_strategy)
 from core.compiler import llm as llm_mod
-from core.compiler.llm import AnthropicLLM, LLMError, LLMRefused
+from core.compiler.llm import AnthropicLLM, LLMError, LLMRefused, OpenAILLM, get_llm
 from core.compiler.wire import WireStrategy, strict_schema, to_strategy
 from core.spec import Strategy
 
@@ -252,3 +252,77 @@ def test_refusal_and_bad_output_raise(client):
     install(sdk_response('{"needs_clarification": "maybe"}'))
     with pytest.raises(LLMError):
         c.ask(agent="drafter", system=["R"], user="u", schema=ClarifierOut)
+
+
+# --- OpenAI client, mocked SDK ----------------------------------------------------------
+
+def openai_response(text=None, refusal=None, status="completed", incomplete=None):
+    content = ([SimpleNamespace(type="output_text", text=text)] if text is not None else []) + \
+              ([SimpleNamespace(type="refusal", refusal=refusal)] if refusal is not None else [])
+    usage = SimpleNamespace(input_tokens=1200, output_tokens=300,
+                            input_tokens_details=SimpleNamespace(cached_tokens=900, cache_write_tokens=0))
+    return SimpleNamespace(
+        model="openai-model-from-env", status=status, usage=usage,
+        incomplete_details=SimpleNamespace(reason=incomplete) if incomplete else None,
+        output=[SimpleNamespace(type="reasoning"), SimpleNamespace(type="message", content=content)],
+        output_text=text or "")
+
+
+@pytest.fixture
+def oai(monkeypatch, tmp_path):
+    monkeypatch.setattr(llm_mod, "LOG_PATH", tmp_path / "calls.jsonl")
+    monkeypatch.setenv("OPENAI_API_KEY", "test-not-used")
+    monkeypatch.setenv("ASOF_OPENAI_MODEL", "openai-model-from-env")
+    c = OpenAILLM()
+    def install(response):
+        fm = FakeMessages(response)
+        c.client = SimpleNamespace(responses=fm)
+        return fm
+    return c, install, tmp_path / "calls.jsonl"
+
+
+def test_openai_request_shape_and_logging(oai):
+    c, install, log_path = oai
+    fm = install(openai_response(CLEAR.model_dump_json()))
+    out = c.ask(agent="clarifier", system=["REF", "ROLE"], user="text", schema=ClarifierOut)
+    assert out == CLEAR
+    kw = fm.kwargs
+    assert kw["model"] == "openai-model-from-env"
+    assert kw["instructions"].startswith("REF") and kw["input"] == "text"   # shared prefix first
+    assert kw["text"]["format"] == {"type": "json_schema", "name": "ClarifierOut",
+                                    "schema": strict_schema(ClarifierOut), "strict": True}
+    assert kw["reasoning"] == {"effort": "high"} and kw["store"] is False
+    rec = json.loads(log_path.read_text().splitlines()[0])
+    assert (rec["provider"], rec["cache_read_tokens"], rec["stop_reason"]) == ("openai", 900, "completed")
+
+
+def test_openai_refusal_truncation_and_bad_output(oai):
+    c, install, _ = oai
+    install(openai_response(refusal="no"))
+    with pytest.raises(LLMRefused):
+        c.ask(agent="drafter", system=["R"], user="u", schema=ClarifierOut)
+    install(openai_response('{"needs', status="incomplete", incomplete="max_output_tokens"))
+    with pytest.raises(LLMError, match="truncated"):
+        c.ask(agent="drafter", system=["R"], user="u", schema=ClarifierOut)
+    install(openai_response('{"needs_clarification": "maybe"}'))
+    with pytest.raises(LLMError):
+        c.ask(agent="drafter", system=["R"], user="u", schema=ClarifierOut)
+
+
+def test_openai_needs_a_model(monkeypatch):
+    monkeypatch.setattr(llm_mod, "load_env", lambda: None)
+    monkeypatch.delenv("ASOF_OPENAI_MODEL", raising=False)
+    with pytest.raises(LLMError, match="ASOF_OPENAI_MODEL"):
+        OpenAILLM()
+
+
+def test_get_llm_picks_provider_from_env(monkeypatch):
+    monkeypatch.setattr(llm_mod, "load_env", lambda: None)
+    monkeypatch.setitem(llm_mod.PROVIDERS, "anthropic", lambda: "A")
+    monkeypatch.setitem(llm_mod.PROVIDERS, "openai", lambda: "O")
+    monkeypatch.delenv("ASOF_LLM_PROVIDER", raising=False)
+    assert get_llm() == "A"
+    monkeypatch.setenv("ASOF_LLM_PROVIDER", "OpenAI")
+    assert get_llm() == "O" and get_llm("anthropic") == "A"
+    with pytest.raises(LLMError, match="unknown"):
+        get_llm("gemini")

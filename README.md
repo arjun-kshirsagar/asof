@@ -287,6 +287,15 @@ Tasks tagged `[human]` are not for agents.
     `ASOF_LLM_MODEL` / `ASOF_LLM_EFFORT` (defaults `claude-opus-5-5`, `high`),
     server-side refusal fallbacks (`fallbacks: "default"`), and one JSONL line per call
     in `logs/llm_calls.jsonl`: agent, model, prompt hash, latency, tokens and cache reads.
+  - Provider is set by config (added after T14, ready but unused so far):
+    `get_llm()` reads `ASOF_LLM_PROVIDER` (`anthropic` by default, or `openai`), and
+    the CLI takes `--provider`. `OpenAILLM` uses the Responses API with the same strict
+    schema (`strict: true`), `store=False`, reasoning effort from `ASOF_OPENAI_EFFORT`
+    (default `high`), and the model from `ASOF_OPENAI_MODEL`, which has no default.
+    The prompts are the same for both providers, and the call log records the
+    provider. Its request shape is tested against a mocked SDK only: the strict schema
+    hasn't been tried against the live OpenAI API yet, so do one live compile before
+    the first eval run on it. Rule: one provider and model per experiment run.
   - Tests use a scripted fake LLM and a mocked SDK. The first live run caught what
     mocks couldn't: the API rejected the drafter schema ("compiled grammar is too
     large", 28 `anyOf` branches). Conditions are now one flat object with a `kind`,

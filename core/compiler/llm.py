@@ -1,13 +1,18 @@
-"""The one place that talks to Claude. Agents ask for a validated Pydantic object.
+"""The one place that talks to an LLM provider. Agents ask for a validated Pydantic object.
 
-Configuration comes from the environment (never hardcoded at call sites):
-  ASOF_LLM_MODEL   default claude-opus-5-5
-  ASOF_LLM_EFFORT  default high (accuracy-sensitive translation)
-Credentials: `ant auth login`, or ANTHROPIC_API_KEY.
+The provider is chosen by config: get_llm() reads ASOF_LLM_PROVIDER (default
+"anthropic"). Everything else in the compiler only sees the LLM protocol.
 
-Every call is logged to logs/llm_calls.jsonl: agent, model, prompt hash, latency,
-token usage including cache reads, stop reason. Refused requests fall back server-side
-(`fallbacks: "default"`); a refusal that survives the fallback raises LLMRefused.
+  anthropic  ASOF_LLM_MODEL (default claude-opus-5-5), ASOF_LLM_EFFORT (default high).
+             Credentials: `ant auth login`, or ANTHROPIC_API_KEY. Refused requests fall
+             back server-side (`fallbacks: "default"`).
+  openai     ASOF_OPENAI_MODEL (required, no default), ASOF_OPENAI_EFFORT (default
+             high). Credentials: OPENAI_API_KEY. Responses API with strict JSON-schema
+             output and store=False.
+
+Every call is logged to logs/llm_calls.jsonl: agent, provider, model, prompt hash,
+latency, token usage including cache reads, stop reason. A refusal raises LLMRefused.
+Keep one provider and model per experiment run; the log says which was used.
 """
 from __future__ import annotations
 
@@ -42,6 +47,7 @@ class LLMRefused(LLMError):
 @dataclass(frozen=True, slots=True)
 class CallRecord:
     agent: str
+    provider: str
     model: str
     prompt_hash: str
     latency_ms: int
@@ -71,6 +77,22 @@ def write_log(rec: CallRecord, path: Path | None = None) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("a") as f:
         f.write(json.dumps({"ts": time.time(), **asdict(rec)}) + "\n")
+
+
+def _parse(agent: str, text: str | None, schema: type[T]) -> T:
+    if not text:
+        raise LLMError(f"{agent}: no text in response")
+    try:
+        return schema.model_validate_json(text)
+    except ValidationError as e:
+        raise LLMError(f"{agent}: output did not match schema: {e}") from e
+
+
+def _record(calls: list[CallRecord], rec: CallRecord) -> None:
+    calls.append(rec)
+    write_log(rec)
+    log.info("%s %s %s %dms in=%d out=%d cache_read=%d", rec.agent, rec.provider, rec.model,
+             rec.latency_ms, rec.input_tokens, rec.output_tokens, rec.cache_read_tokens)
 
 
 class AnthropicLLM:
@@ -109,25 +131,91 @@ class AnthropicLLM:
             raise LLMError(f"{agent}: connection error: {e}") from e
         u = response.usage
         rec = CallRecord(
-            agent=agent, model=response.model, prompt_hash=prompt_hash(system, user, schema),
+            agent=agent, provider="anthropic", model=response.model, prompt_hash=prompt_hash(system, user, schema),
             latency_ms=round((time.monotonic() - t0) * 1000),
             input_tokens=u.input_tokens, output_tokens=u.output_tokens,
             cache_read_tokens=u.cache_read_input_tokens or 0,
             cache_write_tokens=u.cache_creation_input_tokens or 0,
             stop_reason=response.stop_reason or "",
         )
-        self.calls.append(rec)
-        write_log(rec)
-        log.info("%s %s %dms in=%d out=%d cache_read=%d", agent, rec.model, rec.latency_ms,
-                 rec.input_tokens, rec.output_tokens, rec.cache_read_tokens)
+        _record(self.calls, rec)
         if response.stop_reason == "refusal":
             raise LLMRefused(f"{agent}: refused ({getattr(response.stop_details, 'category', None)})")
         if response.stop_reason == "max_tokens":
             raise LLMError(f"{agent}: output truncated at max_tokens")
-        text = next((b.text for b in response.content if b.type == "text"), None)
-        if text is None:
-            raise LLMError(f"{agent}: no text block in response")
+        return _parse(agent, next((b.text for b in response.content if b.type == "text"), None), schema)
+
+
+class OpenAILLM:
+    """Same contract as AnthropicLLM, through OpenAI's Responses API.
+
+    The system parts are joined into `instructions`; system[0] (the shared reference)
+    comes first, so OpenAI's automatic prefix caching reuses it across agents.
+    """
+
+    def __init__(self, model: str | None = None, effort: str | None = None, max_tokens: int = 16000):
+        import openai
+
+        load_env()
+        self.model = model or os.environ.get("ASOF_OPENAI_MODEL")
+        if not self.model:
+            raise LLMError("set ASOF_OPENAI_MODEL to use the openai provider")
+        self.effort = effort or os.environ.get("ASOF_OPENAI_EFFORT", "high")
+        self.max_tokens = max_tokens
+        self.client = openai.OpenAI()
+        self.calls: list[CallRecord] = []
+
+    def ask(self, *, agent: str, system: list[str], user: str, schema: type[T]) -> T:
+        import openai
+
+        t0 = time.monotonic()
         try:
-            return schema.model_validate_json(text)
-        except ValidationError as e:
-            raise LLMError(f"{agent}: output did not match schema: {e}") from e
+            response = self.client.responses.create(
+                model=self.model,
+                instructions="\n\n".join(system),
+                input=user,
+                max_output_tokens=self.max_tokens,
+                reasoning={"effort": self.effort},
+                text={"format": {"type": "json_schema", "name": schema.__name__,
+                                 "schema": strict_schema(schema), "strict": True}},
+                prompt_cache_key=f"asof-{agent}",
+                store=False,
+            )
+        except openai.APIStatusError as e:
+            raise LLMError(f"{agent}: API error {e.status_code}: {e.message}") from e
+        except openai.APIConnectionError as e:
+            raise LLMError(f"{agent}: connection error: {e}") from e
+        u = response.usage
+        details = getattr(u, "input_tokens_details", None)
+        incomplete = getattr(response.incomplete_details, "reason", None) if response.incomplete_details else None
+        refusal = next((c.refusal for o in response.output if o.type == "message"
+                        for c in o.content if c.type == "refusal"), None)
+        stop = "refusal" if refusal is not None else (incomplete or response.status or "")
+        rec = CallRecord(
+            agent=agent, provider="openai", model=response.model, prompt_hash=prompt_hash(system, user, schema),
+            latency_ms=round((time.monotonic() - t0) * 1000),
+            input_tokens=u.input_tokens if u else 0, output_tokens=u.output_tokens if u else 0,
+            cache_read_tokens=(getattr(details, "cached_tokens", 0) or 0) if details else 0,
+            cache_write_tokens=(getattr(details, "cache_write_tokens", 0) or 0) if details else 0,
+            stop_reason=stop,
+        )
+        _record(self.calls, rec)
+        if refusal is not None or incomplete == "content_filter":
+            raise LLMRefused(f"{agent}: refused ({refusal or incomplete})")
+        if incomplete == "max_output_tokens":
+            raise LLMError(f"{agent}: output truncated at max_output_tokens")
+        if response.status != "completed":
+            raise LLMError(f"{agent}: response {response.status} ({incomplete})")
+        return _parse(agent, response.output_text, schema)
+
+
+PROVIDERS = {"anthropic": AnthropicLLM, "openai": OpenAILLM}
+
+
+def get_llm(provider: str | None = None) -> LLM:
+    """The configured provider: argument, else ASOF_LLM_PROVIDER, else anthropic."""
+    load_env()
+    name = (provider or os.environ.get("ASOF_LLM_PROVIDER") or "anthropic").lower()
+    if name not in PROVIDERS:
+        raise LLMError(f"unknown LLM provider {name!r}; choose one of {sorted(PROVIDERS)}")
+    return PROVIDERS[name]()
