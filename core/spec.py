@@ -34,7 +34,7 @@ FUNDAMENTAL_METRICS = (
 # Metrics that move with the share price.
 PRICE_METRICS = (
     "pe_ttm",
-    "pe_forward_normalized",
+    "pe_normalized",
     "ev_ebit",
     "fcf_yield",
     "pb",
