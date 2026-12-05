@@ -13,7 +13,8 @@ NAIVE  What most backtests do: a period is visible as soon as it ends, using the
 """
 from __future__ import annotations
 
-from dataclasses import dataclass
+from bisect import bisect_left
+from dataclasses import dataclass, replace
 from datetime import date
 from decimal import Decimal
 from enum import StrEnum
@@ -150,3 +151,53 @@ async def snapshot(
         cik, list(concepts), as_of, list(ANNUAL_FORMS),
     )
     return [Fact(**dict(r)) for r in rows]
+
+
+class FactHistory:
+    """Every version of one company's facts, loaded once, for simulations that ask for
+    many as-of dates. snapshot() applies exactly the rule of the SQL snapshot() above
+    (tests/test_backtest.py checks they agree); keep the two in step.
+    """
+
+    def __init__(self, facts: Sequence[Fact]):
+        groups: dict[tuple, list[Fact]] = {}
+        for f in facts:
+            groups.setdefault((f.concept, f.unit, f.period_start, f.period_end), []).append(f)
+        self._groups = []
+        for versions in groups.values():
+            versions.sort(key=lambda f: (f.filed, f.accn))
+            annual_prefix, seen = [], False
+            for f in versions:
+                seen = seen or f.form in ANNUAL_FORMS
+                annual_prefix.append(seen)
+            self._groups.append((versions, [f.filed for f in versions], annual_prefix))
+        self._filed = sorted(f.filed for f in facts)
+        self._ends = sorted(f.period_end for f in facts)
+
+    @classmethod
+    async def load(cls, conn: asyncpg.Connection, cik: int, concepts: Sequence[str]) -> "FactHistory":
+        rows = await conn.fetch(
+            """SELECT concept, period_start, period_end, value, filed, accn, form, unit
+               FROM facts WHERE cik = $1 AND concept = ANY($2::text[])""",
+            cik, list(concepts),
+        )
+        return cls([Fact(**dict(r)) for r in rows])
+
+    def version_key(self, as_of: date, mode: Mode) -> int:
+        """Changes exactly when the visible set of facts changes: a cache key for panels."""
+        return bisect_left(self._filed if mode is Mode.PIT else self._ends, as_of)
+
+    def snapshot(self, as_of: date, mode: Mode = Mode.PIT) -> list[Fact]:
+        out = []
+        for versions, filed, annual in self._groups:
+            if mode is Mode.PIT:
+                i = bisect_left(filed, as_of)  # versions filed strictly before as_of
+                if i == 0:
+                    continue
+                f, in_annual = versions[i - 1], annual[i - 1]
+            else:
+                if versions[0].period_end >= as_of:
+                    continue
+                f, in_annual = versions[-1], annual[-1]
+            out.append(replace(f, in_annual_report=in_annual))
+        return out
