@@ -315,7 +315,7 @@ Tasks tagged `[human]` are not for agents.
   - clarification precision and recall
   - all of the above with the verifier on and off
   Split by the agent: T15a (set, plan, harness; free) and T15b (the paid live run).
-- [x] **T15a** Eval set, analysis plan and harness. deps: T14, T12 (HASH)
+- [x] **T15a** Eval set, analysis plan and harness. deps: T14, T12 (b66c3a6)
   - `evals/compiler/cases.yaml`: 40 cases (27 precise incl. the GOOGL/META thesis,
     8 ambiguous with scripted answers and post-answer golds, 5 inexpressible).
     Deviation: added the inexpressible cases, scored as a detection rate.
