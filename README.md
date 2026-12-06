@@ -473,10 +473,35 @@ Tasks tagged `[human]` are not for agents.
   About 200 8-Ks, labelled with company and dates visible vs masked. Compare how
   well each set of labels predicts next-month returns, with CIs. Pre-register the
   analysis in `research/exp3_plan.md` **before** looking at results.
-- [ ] **T21** Experiment 4: strategy-iteration overfitting. deps: T14, T12, T13
+- [x] **T21** Experiment 4: strategy-iteration overfitting. deps: T14, T12, T13 (HASH)
   For about 5 base ideas, generate N variants each through the compiler. Pick
   the best on 2015–2021 and evaluate on 2022–2025. Report the in-sample vs
   holdout Sharpe decay and the deflated Sharpe ratio as a function of N.
+  - Plan `research/exp4_plan.md` (committed before any compile). Harness
+    `research/exp4_overfit.py`. Report and chart in `research/results/exp4/`.
+  - 100 English variants (5 ideas × 20) compiled with `claude-cli` (Sonnet 5.5). 72
+    compiled; 28 got a clarifying question and were excluded per the plan. 16 of
+    20 "quality" variants were asked when a holding is sold, a fair gap in the
+    template's wording, so quality only reaches N = 2. In-sample 2016–2021 (2015 is
+    warm-up), holdout 2022–2025, one run per variant.
+  - **Result:**
+    - Picking the best of N raises the pick's in-sample Sharpe (0.84 at N = 1, 0.92
+      at N = 10, 1.06 at N = 20). Its holdout Sharpe stays flat (0.56, 0.61, 0.60),
+      level with the median variant's holdout (0.62). Selection buys in-sample
+      Sharpe and nothing out of sample.
+    - Most of the measured decay (+0.27 already at N = 1) is the holdout period
+      being weaker, not selection. Selection adds about +0.04 at N = 10 averaged over
+      ideas, and +0.21 for `value` at N = 20.
+    - The rank correlation of in-sample and holdout Sharpe across all variants is
+      +0.14.
+  - **The DSR did not flag it:** about 0.97 at every N, close to the undeflated PSR.
+    Two reasons. The trials are near-copies of one idea, so the spread of trial
+    Sharpes, and hence the deflation, is small. And the benchmark is Sharpe 0, which
+    any long-only S&P 500 strategy beats on market beta alone. Lesson for the
+    write-up: on long-only equity strategies, deflate against the market's Sharpe
+    or test excess returns; the DSR's default benchmark of 0 is too weak a bar.
+  - The N = 20 row comes from the `value` idea alone (the only idea with 20
+    compiled variants), so its CI is degenerate.
 
 ### Ship
 - [x] **T22** HTTP API. deps: T14, T12 (72622fe)
