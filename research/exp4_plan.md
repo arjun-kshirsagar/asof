@@ -41,7 +41,8 @@ For each idea and each N in {1, 2, 5, 10, 20}:
   highest IS Sharpe
 - record its IS Sharpe, its OOS Sharpe and the decay (IS − OOS)
 - compute its DSR on the IS returns, given the IS Sharpe ratios of all N trials
-  (`core.stats.deflated_sharpe`)
+  (`core.stats.deflated_sharpe`), and, as a reference, its probabilistic Sharpe vs 0
+  without deflation (PSR)
 
 This is repeated over 500 random orders (seed 0). For each N the report gives the mean
 over ideas and orders.
