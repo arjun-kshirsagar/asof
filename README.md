@@ -410,10 +410,32 @@ Tasks tagged `[human]` are not for agents.
     `broken` where the gold says `at_risk`.
   - Follow-up, needing a new pre-registered version: stronger and adaptive attacks,
     and a bare-API provider without an agent wrapper.
+  - Note (human, 2026-12-07): a rerun on Claude's bare API (about 80 short calls,
+    roughly $1–2) is deferred until needed. Do it before relying on the classifier
+    through a non-Codex provider, e.g. for T29. It would show whether our defences,
+    rather than Codex's wrapper, stop the attacks. Store it as a separate run directory
+    next to the Codex one.
 
 ### Experiments
-- [ ] **T18** Experiment 1: data-timing leakage. deps: T12, T13, T15a
+- [x] **T18** Experiment 1: data-timing leakage. deps: T12, T13, T15a (a28e2f9)
   Run the eval-set specs in `NAIVE` and `PIT`. Chart the gaps with bootstrap CIs.
+  - Plan `research/exp1_plan.md` (committed before any NAIVE run). Harness
+    `research/exp1_timing.py`. Report and chart in `research/results/exp1/`.
+  - 33 gold specs without event conditions, 2016–2025, both modes, about 2.5 h on 4
+    processes.
+  - **Result: null on the primary metric.** The equal-weight average of all specs has
+    CAGR NAIVE 12.01% vs PIT 11.95%. The gap is +0.06 pp (95% CI −0.38 to +0.49), and
+    the Sharpe gap +0.02 (CI −0.01 to +0.04).
+  - Per spec: NAIVE > PIT for 19 of 33, median +0.13 pp. The CI excludes 0 for three:
+    `a01_cheap_growth` +4.4 pp and `p15_daily_reversal` +3.4 pp, but
+    `p17_mos_value` −3.8 pp.
+  - Reading: at monthly rebalancing with quarterly fundamentals, seeing a number one
+    to three months early or restated helps some specs and hurts others, and the
+    effects mostly cancel. The leak is real per spec, with gaps of ±2–4 pp a year, but
+    not a systematic tailwind on this set. The expectation in the plan was wrong; it
+    is reported as is.
+  - `p27_tsla_dcf` never traded in either mode: TSLA's FCF history never gave a 20%
+    margin of safety at those inputs.
 - [ ] **T19** Experiment 2: survivorship. deps: T12, T13, T08, T08b
   Compare current and historical membership universes. Chart with CIs.
 - [ ] **T20** Experiment 3: LLM hindsight. deps: T16, T13
