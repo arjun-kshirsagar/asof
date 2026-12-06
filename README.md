@@ -479,8 +479,18 @@ Tasks tagged `[human]` are not for agents.
   holdout Sharpe decay and the deflated Sharpe ratio as a function of N.
 
 ### Ship
-- [ ] **T22** HTTP API. deps: T14, T12
+- [x] **T22** HTTP API. deps: T14, T12 (HASH)
   Minimal service: `POST /compile`, `POST /backtest` (spec + mode), `GET /health`.
+  - `core/api.py` (FastAPI), run with `uv run uvicorn core.api:app`.
+  - `/compile` returns the compiler's proposal marked "confirm before use".
+    Unknown request fields are rejected (`extra="forbid"`), and a usage limit becomes
+    HTTP 429.
+  - `/backtest` takes a spec, mode, window and capital, and returns summary stats,
+    the equity curve and the trade log. Specs with event conditions need `events`
+    naming stored labels (variant/provider/model), so a backtest never calls an LLM.
+    Spec rule violations come back as 422 with the validator's message.
+  - The LLM provider comes from `ASOF_LLM_PROVIDER`. No route can place an order, and
+    a test checks the route list.
 - [ ] **T23** Docker and CI. deps: T22
   Production Dockerfile. A GitHub Actions workflow that runs pytest against a
   Postgres service container on every push.
