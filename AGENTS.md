@@ -58,7 +58,8 @@ A task is done only when all of these hold:
   LLM calls are mocked in unit tests. Eval runs make real calls and save their
   outputs under `research/results/` or `evals/`.
 - The LLM provider is set by config (`ASOF_LLM_PROVIDER`: `anthropic`, the default,
-  `openai`, or `codex` for the Codex CLI on a ChatGPT plan), and all calls go through `core.compiler.llm` (`get_llm()`), each
+  `openai`, `codex` for the Codex CLI on a ChatGPT plan, or `claude-cli` for
+  Claude Code print mode on a Claude subscription), and all calls go through `core.compiler.llm` (`get_llm()`), each
   through its official SDK. Model IDs come from config or env, never hardcoded inline.
   Keep one provider and model per experiment run. Log every LLM call (prompt hash, model, latency, tokens).
 - Keep modules small and the spec small. If a strategy can't be expressed, it

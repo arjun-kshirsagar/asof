@@ -117,7 +117,7 @@ def main() -> None:
     import hashlib
 
     p = argparse.ArgumentParser()
-    p.add_argument("--provider", choices=["anthropic", "openai", "codex"])
+    p.add_argument("--provider", choices=["anthropic", "openai", "codex", "claude-cli"])
     p.add_argument("--configs", default="all,none", help="comma list, or 'ablations' for the leave-one-out three")
     p.add_argument("--workers", type=int, default=4)
     p.add_argument("--score-only", type=Path)
