@@ -174,7 +174,7 @@ Tasks tagged `[human]` are not for agents.
     a fallback in `core/concepts.py`.
   - Price series for segmented intervals (JCI, FOX/FOXA, IR, ...) are flagged for review,
     because the vendor history can belong to only one of the entities.
-- [ ] **T08b** `[decision]` Price source for delisted names. deps: T08
+- [x] **T08b** `[decision]` Price source for delisted names. deps: T08 (decided: no new source)
   yfinance has no data for 135 intervals, almost all companies that left the index
   (`data/coverage/prices.csv`, status `missing`). Choose a source that covers delisted
   US equities 2015–2025 (e.g. a university CRSP/WRDS login, or a paid vendor with delisted
@@ -438,8 +438,23 @@ Tasks tagged `[human]` are not for agents.
     is reported as is.
   - `p27_tsla_dcf` never traded in either mode: its entry condition never held. The
     cause hasn't been investigated.
-- [ ] **T19** Experiment 2: survivorship. deps: T12, T13, T08, T08b
+- [x] **T19** Experiment 2: survivorship. deps: T12, T13, T08, T08b (HASH)
   Compare current and historical membership universes. Chart with CIs.
+  - Plan `research/exp2_plan.md` (before any current-membership run). Harness
+    `research/exp2_survivorship.py`. Report and chart in `research/results/exp2/`.
+  - 25 S&P 500 gold specs plus a pre-registered index baseline (every priced member,
+    equal weight), PIT, 2016–2025. The historical arms reuse Experiment 1's PIT runs.
+  - **Result: clear survivorship bias, even as a lower bound.** On the equal-weight
+    average of the 25 specs, today's members give CAGR 15.91% vs 13.97% for historical
+    members: +1.94 pp a year (95% CI +1.16 to +2.67), and Sharpe +0.10 (+0.06 to
+    +0.14). The index baseline is +4.06 pp (+2.36 to +5.88).
+  - Per spec: 17 positive, 2 negative, 6 identical. The identical ones are separate
+    runs (checked), whose top-20-by-market-cap picks were the same megacaps either
+    way. The biggest gaps are in drawdown/rebound specs: `a06_beaten_down` +16.1 pp,
+    `p10_drawdown_growth` +8.8 pp. Buying fallen stocks from today's member list
+    picks only the ones that recovered.
+  - Free data (T08b decision): 55% of leavers have no prices, so the historical arm is
+    itself flattered and these gaps understate the bias.
 - [ ] **T20** Experiment 3: LLM hindsight. deps: T16, T13
   About 200 8-Ks, labelled with company and dates visible vs masked. Compare how
   well each set of labels predicts next-month returns, with CIs. Pre-register the

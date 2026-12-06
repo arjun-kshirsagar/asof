@@ -97,7 +97,8 @@ def report(res: dict, base: dict, notes: dict) -> str:
     md = (md.replace("# Experiment 1: data-timing leakage (NAIVE vs PIT)", "# Experiment 2: survivorship (current vs historical membership)")
             .replace("research/exp1_plan.md", "research/exp2_plan.md")
             .replace("NAIVE > PIT", "current > historical").replace("NAIVE < PIT", "current < historical")
-            .replace("NAIVE", "current").replace("PIT", "historical"))
+            .replace("NAIVE", "current").replace("PIT", "historical")
+            .replace("trades N/P", "trades cur/hist").replace("Sharpe N/P", "Sharpe cur/hist"))
     b = base["rows"][0]
     extra = ["", "## Index baseline (every priced member, equal weight)", "",
              f"- CAGR current {b['cagr_naive']:.2%}, historical {b['cagr_pit']:.2%}, gap "
