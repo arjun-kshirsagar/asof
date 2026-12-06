@@ -119,8 +119,9 @@ class AnthropicLLM:
     def ask(self, *, agent: str, system: list[str], user: str, schema: type[T]) -> T:
         # The shared reference (system[0]) is identical for every agent and cached; the
         # agent's role prompt follows it.
-        blocks = [{"type": "text", "text": s} for s in system]
-        blocks[0]["cache_control"] = {"type": "ephemeral"}
+        blocks = [{"type": "text", "text": s} for s in system if s]
+        if blocks:
+            blocks[0]["cache_control"] = {"type": "ephemeral"}
         import anthropic
 
         t0 = time.monotonic()
@@ -128,7 +129,7 @@ class AnthropicLLM:
             response = self.client.beta.messages.create(
                 model=self.model,
                 max_tokens=self.max_tokens,
-                system=blocks,
+                **({"system": blocks} if blocks else {}),
                 messages=[{"role": "user", "content": user}],
                 output_config={"effort": self.effort,
                                "format": {"type": "json_schema", "schema": strict_schema(schema)}},
@@ -182,7 +183,7 @@ class OpenAILLM:
         try:
             response = self.client.responses.create(
                 model=self.model,
-                instructions="\n\n".join(system),
+                **({"instructions": "\n\n".join(x for x in system if x)} if any(system) else {}),
                 input=user,
                 max_output_tokens=self.max_tokens,
                 reasoning={"effort": self.effort},
@@ -257,7 +258,7 @@ class CodexCLILLM:
         import subprocess
         import tempfile
 
-        prompt = (f"<instructions>\n{self.PREAMBLE}\n\n" + "\n\n".join(system)
+        prompt = (f"<instructions>\n{self.PREAMBLE}\n\n" + "\n\n".join(x for x in system if x)
                   + f"\n</instructions>\n\n{user}")
         t0 = time.monotonic()
         with tempfile.TemporaryDirectory(prefix="asof-codex-") as d:
@@ -312,3 +313,10 @@ def get_llm(provider: str | None = None) -> LLM:
     if name not in PROVIDERS:
         raise LLMError(f"unknown LLM provider {name!r}; choose one of {sorted(PROVIDERS)}")
     return PROVIDERS[name]()
+
+
+def describe(llm) -> tuple[str, str]:
+    """(provider, model) for records and reports."""
+    names = {AnthropicLLM: "anthropic", OpenAILLM: "openai", CodexCLILLM: "codex"}
+    provider = names.get(type(llm), type(llm).__name__)
+    return provider, getattr(llm, "model", None) or f"{provider}-default"
