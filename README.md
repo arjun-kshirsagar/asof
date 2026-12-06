@@ -491,7 +491,7 @@ Tasks tagged `[human]` are not for agents.
     Spec rule violations come back as 422 with the validator's message.
   - The LLM provider comes from `ASOF_LLM_PROVIDER`. No route can place an order, and
     a test checks the route list.
-- [x] **T23** Docker and CI. deps: T22 (HASH)
+- [x] **T23** Docker and CI. deps: T22 (d5dac5e)
   Production Dockerfile. A GitHub Actions workflow that runs pytest against a
   Postgres service container on every push.
   - `Dockerfile`: two stages, uv 0.13.3, `uv sync --locked --no-dev`. It runs as
