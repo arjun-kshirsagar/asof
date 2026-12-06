@@ -1,0 +1,43 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: asof
+          POSTGRES_PASSWORD: asof
+          POSTGRES_DB: asof
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U asof" --health-interval 2s --health-timeout 5s --health-retries 15
+    env:
+      ASOF_TEST_DATABASE_URL: postgresql://asof:asof@localhost:5432/asof
+      DATABASE_URL: postgresql://asof:asof@localhost:5432/asof
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.13.3"
+      - run: uv sync --locked
+      - name: Tests (DB tests must run, not skip)
+        run: |
+          uv run pytest -q -rs | tee pytest.log
+          if grep -q "Postgres not reachable" pytest.log; then echo "DB tests skipped"; exit 1; fi
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t asof:ci .
+      - name: Image starts and imports the app
+        run: docker run --rm asof:ci python -c "import core.api; print('ok')"

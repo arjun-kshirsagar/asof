@@ -491,9 +491,20 @@ Tasks tagged `[human]` are not for agents.
     Spec rule violations come back as 422 with the validator's message.
   - The LLM provider comes from `ASOF_LLM_PROVIDER`. No route can place an order, and
     a test checks the route list.
-- [ ] **T23** Docker and CI. deps: T22
+- [x] **T23** Docker and CI. deps: T22 (HASH)
   Production Dockerfile. A GitHub Actions workflow that runs pytest against a
   Postgres service container on every push.
+  - `Dockerfile`: two stages, uv 0.13.3, `uv sync --locked --no-dev`. It runs as
+    non-root uid 10001 and has a `/health` healthcheck. No secrets or data are baked
+    in; `.dockerignore` excludes `.env`, data, research and tests. Locally the image
+    is 778 MB and `/health` answered `ok` against the compose database.
+  - `docker compose --profile api up` runs the API next to Postgres. Config and keys
+    come from the environment.
+  - `.github/workflows/ci.yml`: on every push and PR, `uv sync --locked` and pytest
+    against a Postgres 16 service container. The job fails if the DB tests skipped,
+    since AGENTS.md says a skipped run doesn't count. A second job builds the image
+    and imports the app.
+  - Not yet seen running on GitHub: it runs once the human pushes.
 - [ ] **T24** `[decision]` Deploy to AWS. deps: T23
   ECS Fargate behind an ALB, with RDS Postgres, defined as infrastructure as code.
   Ask before choosing CDK or Terraform, and before creating any AWS resource.
