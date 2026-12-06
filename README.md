@@ -436,8 +436,8 @@ Tasks tagged `[human]` are not for agents.
     effects mostly cancel. The leak is real per spec, with gaps of ±2–4 pp a year, but
     not a systematic tailwind on this set. The expectation in the plan was wrong; it
     is reported as is.
-  - `p27_tsla_dcf` never traded in either mode: TSLA's FCF history never gave a 20%
-    margin of safety at those inputs.
+  - `p27_tsla_dcf` never traded in either mode: its entry condition never held. The
+    cause hasn't been investigated.
 - [ ] **T19** Experiment 2: survivorship. deps: T12, T13, T08, T08b
   Compare current and historical membership universes. Chart with CIs.
 - [ ] **T20** Experiment 3: LLM hindsight. deps: T16, T13
