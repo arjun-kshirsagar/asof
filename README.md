@@ -350,7 +350,7 @@ Tasks tagged `[human]` are not for agents.
   live compile first: the strict schema hasn't been tried on OpenAI yet.
 
 ### Classifier
-- [ ] **T16** Filings classifier. deps: T09
+- [x] **T16** Filings classifier. deps: T09 (3d83726)
   Input: one filing and one topic (a kill criterion). Output: `intact | at_risk | broken | irrelevant`
   and a quote. The quote must appear verbatim in the filing, checked by code.
   If it doesn't, the label is discarded. Filing text is passed as data, kept
