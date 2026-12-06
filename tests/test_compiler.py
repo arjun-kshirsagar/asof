@@ -7,7 +7,7 @@ import pytest
 
 from core.compiler import (ClarifierOut, DrafterOut, VerifierOut, compile_strategy)
 from core.compiler import llm as llm_mod
-from core.compiler.llm import (AnthropicLLM, CodexCLILLM, LLMError, LLMRefused, LLMUsageLimit, OpenAILLM,
+from core.compiler.llm import (AnthropicLLM, ClaudeCLILLM, CodexCLILLM, LLMError, LLMRefused, LLMUsageLimit, OpenAILLM,
                                get_llm)
 from core.compiler.wire import WireStrategy, strict_schema, to_strategy
 from core.spec import Strategy
@@ -102,7 +102,7 @@ def test_spec_validation_errors_go_back_to_the_drafter():
 
 def test_verifier_mismatch_triggers_a_redraft():
     wrong = VerifierOut(back_translation="...", discrepancies=[
-        {"field": "entry[0].value", "kind": "mismatch", "detail": "text says 8%, spec says 0.8"}])
+        {"field": "entry[0].value", "kind": "mismatch", "about": "spec_differs", "detail": "text says 8%, spec says 0.8"}])
     res, fake = run([("clarifier", CLEAR), ("drafter", drafted()), ("verifier", wrong),
                      ("drafter", drafted()), ("verifier", FAITHFUL)])
     assert res.status == "compiled" and res.drafts == 2
@@ -111,13 +111,67 @@ def test_verifier_mismatch_triggers_a_redraft():
 
 def test_verifier_ambiguity_becomes_a_question():
     amb = VerifierOut(back_translation="...", discrepancies=[
-        {"field": "universe.membership", "kind": "ambiguous", "detail": "historical or current members?"}])
+        {"field": "universe.membership", "kind": "ambiguous", "about": "spec_differs", "detail": "historical or current members?"}])
     q = ClarifierOut(needs_clarification=True, question="Should past backtests use the members at the time?",
                      ambiguities=[])
     res, fake = run([("clarifier", CLEAR), ("drafter", drafted()), ("verifier", amb), ("clarifier", q)])
     assert res.status == "needs_clarification" and "members at the time" in res.question
     assert "historical or current" in fake.calls[3]["user"]
     assert res.spec is not None  # the draft is kept for inspection
+
+
+def flag(field, about):
+    return VerifierOut(back_translation="...", discrepancies=[
+        {"field": field, "kind": "mismatch", "about": about, "detail": "not in the text"}])
+
+
+def test_verifier_flagging_an_untouched_default_is_ignored():
+    # The live failure: a correct spec rejected because "max 20 positions isn't in the text".
+    plain = drafted(sizing=None)
+    res, fake = run([("clarifier", CLEAR), ("drafter", plain), ("verifier", flag("sizing.max_positions", "spec_adds"))])
+    assert res.status == "compiled" and res.drafts == 1
+    assert res.trace[-1]["ignored_default_mismatches"] == ["sizing.max_positions"]
+    assert res.discrepancies == []
+
+
+def test_default_called_ambiguous_is_ignored_but_a_real_ambiguity_is_asked():
+    plain = drafted(sizing=None)
+    amb = VerifierOut(back_translation="...", discrepancies=[
+        {"field": "sizing.method", "kind": "ambiguous", "about": "spec_adds", "detail": "text doesn't say how to size"}])
+    res, _ = run([("clarifier", CLEAR), ("drafter", plain), ("verifier", amb)])
+    assert res.status == "compiled" and res.trace[-1]["ignored_default_mismatches"] == ["sizing.method"]
+    real = VerifierOut(back_translation="...", discrepancies=[
+        {"field": "sizing.method", "kind": "ambiguous", "about": "spec_differs", "detail": "'size sensibly' is vague"}])
+    q = ClarifierOut(needs_clarification=True, question="Equal weight or fixed fraction?", ambiguities=[])
+    res, _ = run([("clarifier", CLEAR), ("drafter", plain), ("verifier", real), ("clarifier", q)])
+    assert res.status == "needs_clarification"
+
+
+def test_text_setting_missed_by_the_drafter_still_redrafts():
+    # Text said "at most 15 stocks", spec kept the default 20: that's spec_differs.
+    plain = drafted(sizing=None)
+    res, _ = run([("clarifier", CLEAR), ("drafter", plain), ("verifier", flag("sizing.max_positions", "spec_differs")),
+                  ("drafter", plain), ("verifier", FAITHFUL)])
+    assert res.status == "compiled" and res.drafts == 2
+
+
+def test_added_non_default_value_still_redrafts():
+    # bps_per_side 10 is the default, but the drafted cap of 12% per cluster is not.
+    res, _ = run([("clarifier", CLEAR), ("drafter", drafted()), ("verifier", flag("sizing.max_weight_per_cluster", "spec_adds")),
+                  ("drafter", drafted()), ("verifier", FAITHFUL)])
+    assert res.drafts == 2
+
+
+def test_holds_default_paths():
+    from core.compiler import holds_default
+    spec = to_strategy(WireStrategy.model_validate(wire(sizing=None)), "x")
+    assert holds_default(spec, "sizing.max_positions") and holds_default(spec, "sizing")
+    assert holds_default(spec, "rebalance")                            # monthly is the default
+    weekly = to_strategy(WireStrategy.model_validate(wire(sizing=None, rebalance="weekly")), "x")
+    assert not holds_default(weekly, "rebalance")
+    assert holds_default(spec, "costs.bps_per_side")
+    assert not holds_default(spec, "entry[0].value") and not holds_default(spec, "universe.tickers")
+    assert not holds_default(spec, "nonsense.field") and not holds_default(spec, "")
 
 
 def test_inexpressible_strategy_is_not_approximated():
@@ -127,7 +181,7 @@ def test_inexpressible_strategy_is_not_approximated():
 
 
 def test_gives_up_after_max_drafts():
-    wrong = VerifierOut(back_translation="...", discrepancies=[{"field": "x", "kind": "mismatch", "detail": "y"}])
+    wrong = VerifierOut(back_translation="...", discrepancies=[{"field": "x", "kind": "mismatch", "about": "spec_differs", "detail": "y"}])
     res, _ = run([("clarifier", CLEAR)] + [("drafter", drafted()), ("verifier", wrong)] * 2, max_drafts=2)
     assert res.status == "failed" and "2 drafts" in res.reason
 
@@ -403,3 +457,71 @@ def test_codex_failures(codex, monkeypatch):
 def test_usage_limit_is_not_a_compile_result():
     with pytest.raises(LLMUsageLimit):
         run([("clarifier", LLMUsageLimit("clarifier: usage limit"))])
+
+
+# --- Claude Code print mode, faked subprocess --------------------------------------------
+
+def fake_claude(monkeypatch, out, returncode=0):
+    import subprocess
+    seen = {}
+
+    def run(cmd, *, input, cwd, env, capture_output, text, timeout):
+        from pathlib import Path
+        sf = cmd[cmd.index("--system-prompt-file") + 1]
+        seen.update(cmd=cmd, input=input, cwd=cwd, env=env, system=Path(sf).read_text())
+        return SimpleNamespace(returncode=returncode, stderr="", stdout=json.dumps(out))
+    monkeypatch.setattr(subprocess, "run", run)
+    return seen
+
+
+def cc_result(structured, **over):
+    base = {"type": "result", "subtype": "success", "is_error": False, "stop_reason": "tool_use",
+            "structured_output": structured, "result": json.dumps(structured), "total_cost_usd": 0.01,
+            "usage": {"input_tokens": 5, "cache_creation_input_tokens": 1000, "cache_read_input_tokens": 200,
+                      "output_tokens": 80}, "modelUsage": {"claude-sonnet-5-5": {}}}
+    base.update(over)
+    return base
+
+
+@pytest.fixture
+def cc(monkeypatch, tmp_path):
+    monkeypatch.setattr(llm_mod, "LOG_PATH", tmp_path / "calls.jsonl")
+    monkeypatch.setattr(llm_mod, "load_env", lambda: None)
+    for k in ("ASOF_CLAUDE_CLI_MODEL", "ASOF_CLAUDE_CLI_EFFORT"):
+        monkeypatch.delenv(k, raising=False)
+    return ClaudeCLILLM(binary="/usr/bin/claude-fake", config_dir="/tmp/acct"), tmp_path / "calls.jsonl"
+
+
+def test_claude_cli_request_shape_and_logging(cc, monkeypatch):
+    c, log_path = cc
+    seen = fake_claude(monkeypatch, cc_result(CLEAR.model_dump()))
+    assert c.ask(agent="clarifier", system=["REF", "ROLE"], user="text", schema=ClarifierOut) == CLEAR
+    cmd = seen["cmd"]
+    assert cmd[cmd.index("--model") + 1] == "sonnet" and cmd[cmd.index("--effort") + 1] == "high"
+    assert json.loads(cmd[cmd.index("--json-schema") + 1]) == strict_schema(ClarifierOut)
+    assert cmd[cmd.index("--tools") + 1] == "" and "--strict-mcp-config" in cmd and "--no-session-persistence" in cmd
+    assert seen["system"] == "REF\n\nROLE" and seen["input"] == "text"          # our prompt replaces Claude Code's
+    assert seen["env"]["CLAUDE_CONFIG_DIR"] == "/tmp/acct" and "asof-claude-" in seen["cwd"]
+    rec = json.loads(log_path.read_text().splitlines()[0])
+    assert (rec["provider"], rec["model"], rec["input_tokens"], rec["cache_read_tokens"], rec["cost_usd"]) == \
+        ("claude-cli", "claude-sonnet-5-5", 1005, 200, 0.01)
+
+
+def test_claude_cli_empty_system_uses_a_neutral_prompt(cc, monkeypatch):
+    c, _ = cc
+    seen = fake_claude(monkeypatch, cc_result(CLEAR.model_dump()))
+    c.ask(agent="classifier", system=[], user="text", schema=ClarifierOut)
+    assert seen["system"].startswith("Follow the instructions")
+
+
+def test_claude_cli_errors(cc, monkeypatch):
+    c, _ = cc
+    fake_claude(monkeypatch, cc_result(None, is_error=True, result="Claude AI usage limit reached"), returncode=1)
+    with pytest.raises(LLMUsageLimit):
+        c.ask(agent="a", system=["R"], user="u", schema=ClarifierOut)
+    fake_claude(monkeypatch, cc_result(None, is_error=True, result="API Error: 500"), returncode=1)
+    with pytest.raises(LLMError, match="500"):
+        c.ask(agent="a", system=["R"], user="u", schema=ClarifierOut)
+    fake_claude(monkeypatch, cc_result({"needs_clarification": "maybe"}))
+    with pytest.raises(LLMError, match="did not match"):
+        c.ask(agent="a", system=["R"], user="u", schema=ClarifierOut)

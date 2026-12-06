@@ -311,6 +311,20 @@ Tasks tagged `[human]` are not for agents.
     documented default), and the verifier flagged sizing defaults as mismatches on
     all 3 drafts, so the compile failed. No prompt was changed in response; that's
     the human's call before T15b.
+  - Fix (human-approved, 2026-12-07, before T15b): each verifier finding now says
+    whether the spec `spec_adds` something the text doesn't say, or `spec_differs`
+    from what the text says. Code drops a `spec_adds` finding (mismatch or
+    ambiguous) on a field still at its model default, since that is the verifier
+    flagging a documented default the text was silent on, and records it in the trace.
+    A default the drafter wrongly kept is `spec_differs` and still redrafts. The
+    verifier prompt gained one sentence about `about`.
+  - Fourth provider, `claude-cli`: Claude Code print mode (`claude -p`) on a Claude
+    subscription, set by `ASOF_CLAUDE_CLI_CONFIG_DIR` (the account's config dir),
+    `ASOF_CLAUDE_CLI_MODEL` (default `sonnet`) and `ASOF_CLAUDE_CLI_EFFORT` (default
+    `high`). Our system prompt replaces Claude Code's, with no tools and no MCP
+    servers, in an empty temp dir. That makes it close to a bare call, about 1k
+    tokens of overhead vs about 20k for Codex. Live: the FCF strategy that failed on
+    Codex compiled in 3 calls (Sonnet 5.5).
   - Tests use a scripted fake LLM and a mocked SDK. The first live run caught what
     mocks couldn't: the API rejected the drafter schema ("compiled grammar is too
     large", 28 `anyOf` branches). Conditions are now one flat object with a `kind`,

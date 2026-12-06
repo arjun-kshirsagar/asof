@@ -400,7 +400,7 @@ def main() -> None:
     p = argparse.ArgumentParser()
     p.add_argument("--cases", help="comma-separated case ids (default: all)")
     p.add_argument("--verify", choices=["both", "on", "off"], default="both")
-    p.add_argument("--provider", choices=["anthropic", "openai", "codex"])
+    p.add_argument("--provider", choices=["anthropic", "openai", "codex", "claude-cli"])
     p.add_argument("--workers", type=int, default=4)
     p.add_argument("--no-backtest", action="store_true", help="skip backtest equivalence (no Postgres)")
     p.add_argument("--price-in", type=float, help="USD per million input tokens, for the cost estimate")
@@ -426,7 +426,8 @@ def main() -> None:
         cases = [c for c in cases if c.id in want]
     settings = {"both": [True, False], "on": [True], "off": [False]}[args.verify]
     probe = get_llm(args.provider)
-    provider = {"AnthropicLLM": "anthropic", "OpenAILLM": "openai", "CodexCLILLM": "codex"}[type(probe).__name__]
+    from core.compiler.llm import describe
+    provider = describe(probe)[0]
     print(f"{len(cases)} cases x {len(settings)} verifier settings on {provider} / {probe.model or 'default model'}")
     attempts, calls = run_all(cases, lambda: get_llm(args.provider), settings, args.workers)
 

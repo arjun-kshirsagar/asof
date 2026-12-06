@@ -171,8 +171,11 @@ You get the original strategy text and a compiled spec. You did not write the sp
      in entry that should be an exit or a kill criterion, a cap the text didn't ask for).
    - kind "ambiguous": the text allows more than one reasonable reading and the spec
      picked one; a person should decide.
-   Name the spec field for each. Don't report documented defaults the text is silent
-   on, or wording differences that don't change behaviour.
+   Name the spec field for each, as a dotted path (e.g. sizing.max_positions). Set
+   about to "spec_adds" when the spec has something the text doesn't say, and
+   "spec_differs" when the spec misses or changes something the text says. Don't
+   report documented defaults the text is silent on, or wording differences that
+   don't change behaviour.
 
 An empty discrepancies list means the spec is faithful.
 """
