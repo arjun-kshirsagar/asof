@@ -438,7 +438,7 @@ Tasks tagged `[human]` are not for agents.
     is reported as is.
   - `p27_tsla_dcf` never traded in either mode: its entry condition never held. The
     cause hasn't been investigated.
-- [x] **T19** Experiment 2: survivorship. deps: T12, T13, T08, T08b (HASH)
+- [x] **T19** Experiment 2: survivorship. deps: T12, T13, T08, T08b (6173169)
   Compare current and historical membership universes. Chart with CIs.
   - Plan `research/exp2_plan.md` (before any current-membership run). Harness
     `research/exp2_survivorship.py`. Report and chart in `research/results/exp2/`.
