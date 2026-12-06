@@ -181,6 +181,8 @@ Tasks tagged `[human]` are not for agents.
   coverage). Add it as a `PriceSource` and re-run `core.ingest.universe_prices --source ...`
   for the missing intervals. The reuse checks apply unchanged.
   Deferred by the human (2026-12-06): no decision needed until T19.
+  Decided by the human (2026-12-07): run T19 on free data, with no new source. The gap stays;
+  Experiment 2's gap is reported as a lower bound (`research/exp2_plan.md`).
 - [x] **T09** 8-K events with point-in-time visibility. (a4fb675)
   - The metadata came with T07: 79,527 8-Ks from 747 tickers in 2015–2025, all with
     acceptance times, of which 23,636 are earnings (item 2.02).
