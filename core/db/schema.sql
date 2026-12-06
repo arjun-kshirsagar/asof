@@ -146,3 +146,26 @@ SELECT t.ticker, t.membership_start, f.cik, f.accn, f.form, f.filed, f.accepted_
 FROM filings f
 JOIN ticker_cik t ON t.cik = f.cik AND f.filed >= t.start_date AND (t.end_date IS NULL OR f.filed < t.end_date)
 WHERE f.form IN ('8-K', '8-K/A');
+
+-- LLM labels on filings (T16). One row per (filing, topic, prompt variant, model).
+-- visible_at is when the filing became public (acceptance time), so readers apply the
+-- same point-in-time rule as for 8-Ks. label is NULL when the quote check discarded it.
+CREATE TABLE IF NOT EXISTS filing_labels (
+    cik          integer     NOT NULL,
+    accn         text        NOT NULL,
+    topic        text        NOT NULL,
+    variant      text        NOT NULL,   -- defences + masking, e.g. 'separation+structured+quote_check'
+    provider     text        NOT NULL,
+    model        text        NOT NULL,
+    label        text,
+    raw_label    text,
+    quote        text,
+    reason       text,
+    status       text        NOT NULL,
+    truncated    boolean     NOT NULL,
+    visible_at   timestamptz,
+    filed        date        NOT NULL,
+    created_at   timestamptz NOT NULL DEFAULT now(),
+    PRIMARY KEY (cik, accn, topic, variant, provider, model)
+);
+CREATE INDEX IF NOT EXISTS filing_labels_lookup_idx ON filing_labels (cik, topic, label, filed);
