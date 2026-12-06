@@ -417,7 +417,7 @@ Tasks tagged `[human]` are not for agents.
     next to the Codex one.
 
 ### Experiments
-- [x] **T18** Experiment 1: data-timing leakage. deps: T12, T13, T15a (HASH)
+- [x] **T18** Experiment 1: data-timing leakage. deps: T12, T13, T15a (a28e2f9)
   Run the eval-set specs in `NAIVE` and `PIT`. Chart the gaps with bootstrap CIs.
   - Plan `research/exp1_plan.md` (committed before any NAIVE run). Harness
     `research/exp1_timing.py`. Report and chart in `research/results/exp1/`.
