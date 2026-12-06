@@ -479,7 +479,7 @@ Tasks tagged `[human]` are not for agents.
   holdout Sharpe decay and the deflated Sharpe ratio as a function of N.
 
 ### Ship
-- [x] **T22** HTTP API. deps: T14, T12 (HASH)
+- [x] **T22** HTTP API. deps: T14, T12 (72622fe)
   Minimal service: `POST /compile`, `POST /backtest` (spec + mode), `GET /health`.
   - `core/api.py` (FastAPI), run with `uv run uvicorn core.api:app`.
   - `/compile` returns the compiler's proposal marked "confirm before use".
