@@ -473,7 +473,7 @@ Tasks tagged `[human]` are not for agents.
   About 200 8-Ks, labelled with company and dates visible vs masked. Compare how
   well each set of labels predicts next-month returns, with CIs. Pre-register the
   analysis in `research/exp3_plan.md` **before** looking at results.
-- [x] **T21** Experiment 4: strategy-iteration overfitting. deps: T14, T12, T13 (HASH)
+- [x] **T21** Experiment 4: strategy-iteration overfitting. deps: T14, T12, T13 (12e6d04)
   For about 5 base ideas, generate N variants each through the compiler. Pick
   the best on 2015–2021 and evaluate on 2022–2025. Report the in-sample vs
   holdout Sharpe decay and the deflated Sharpe ratio as a function of N.
