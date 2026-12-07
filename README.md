@@ -469,7 +469,7 @@ Tasks tagged `[human]` are not for agents.
     picks only the ones that recovered.
   - Free data (T08b decision): 55% of leavers have no prices, so the historical arm is
     itself flattered and these gaps understate the bias.
-- [x] **T20** Experiment 3: LLM hindsight. deps: T16, T13 (HASH)
+- [x] **T20** Experiment 3: LLM hindsight. deps: T16, T13 (d74f472)
   About 200 8-Ks, labelled with company and dates visible vs masked. Compare how
   well each set of labels predicts next-month returns, with CIs. Pre-register the
   analysis in `research/exp3_plan.md` **before** looking at results.
