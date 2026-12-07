@@ -360,7 +360,7 @@ Tasks tagged `[human]` are not for agents.
     conditions are untested until T16.
   - The golds were written by the coding agent; a human should review them before the
     results are cited.
-- [x] **T15b** Live eval run on OpenAI. deps: T15a (HASH)
+- [x] **T15b** Live eval run on OpenAI. deps: T15a (a8f094e)
   Needs `OPENAI_API_KEY` and `ASOF_OPENAI_MODEL` (human). Pilot on 3 cases to price
   it, human approves the cost, then the full run per `evals/compiler/PLAN.md`. Do one
   live compile first: the strict schema hasn't been tried on OpenAI yet.
