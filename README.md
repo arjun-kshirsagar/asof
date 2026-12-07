@@ -360,10 +360,31 @@ Tasks tagged `[human]` are not for agents.
     conditions are untested until T16.
   - The golds were written by the coding agent; a human should review them before the
     results are cited.
-- [ ] **T15b** Live eval run on OpenAI. deps: T15a
+- [x] **T15b** Live eval run on OpenAI. deps: T15a (HASH)
   Needs `OPENAI_API_KEY` and `ASOF_OPENAI_MODEL` (human). Pilot on 3 cases to price
   it, human approves the cost, then the full run per `evals/compiler/PLAN.md`. Do one
   live compile first: the strict schema hasn't been tried on OpenAI yet.
+  - Deviation (human, 2026-12-07): run on `claude-cli` (Sonnet 5.5, subscription),
+    not OpenAI, so there was no API cost to approve. The pilot (3 cases, 15 calls,
+    45 s) priced usage only and changed nothing. The full run made 199 calls.
+    Results are in `research/results/compiler_eval/20261207-111703_claude-cli_sonnet/`.
+  - **Result:** the verifier hurt. Exact spec 42.9% on vs 62.9% off. Accuracy on
+    fields the text sets (primary) 59.0% vs 86.7%. Compiled 20 vs 29 of 35 graded.
+    Paired by case, on-right/off-wrong 0 and on-wrong/off-right 7. Clarification
+    recall was 100% in both arms, precision 42% vs 67%.
+  - The verifier's cost is false asks: 11 precise cases got a question after
+    verification (4 with it off). Most of these, and all 6 `exit` mismatches with
+    the verifier off, have one cause: the spec doesn't say what happens to a holding
+    that stops meeting the entry rule. In code it is held, since `exit` defaults to
+    empty. With the verifier on, Sonnet asks; with it off, Sonnet adds inverse exits
+    the golds don't have. This is a spec-documentation gap for the human to decide;
+    nothing was changed after seeing results.
+  - Inexpressible: 0/5 detected by the pre-registered metric. Observed after the
+    run: every question for those 5 cases opens by saying the backtester can't do it
+    (ranking, sector, forward P/E, moving averages, shorting), then offers a
+    substitute instead of returning `inexpressible`. Nothing was silently compiled,
+    but the status is wrong.
+  - The golds are still unreviewed by a human (see T15a).
 
 ### Classifier
 - [x] **T16** Filings classifier. deps: T09 (3d83726)

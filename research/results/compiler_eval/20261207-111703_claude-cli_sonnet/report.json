@@ -1,0 +1,1226 @@
+{
+ "meta": {
+  "run_id": "20261207-111703_claude-cli_sonnet",
+  "provider": "claude-cli",
+  "model": "sonnet",
+  "usage_limited": [],
+  "cases_hash": "7a4c18fa759cd3f2",
+  "n_cases": 40,
+  "case_ids": [
+   "p01_fcf_yield",
+   "p02_growth_margin",
+   "p03_googl_meta_thesis",
+   "p04_roe_leverage",
+   "p05_pe_eps",
+   "p06_current_members_pb",
+   "p07_margin_streak",
+   "p08_ev_ebit_caps",
+   "p09_buybacks",
+   "p10_drawdown_growth",
+   "p11_normalized_pe",
+   "p12_low_capex",
+   "p13_big_tech_kill",
+   "p14_compounders",
+   "p15_daily_reversal",
+   "p16_semis_cluster",
+   "p17_mos_value",
+   "p18_review_margin",
+   "p19_banks",
+   "p20_fixed_fraction",
+   "p21_cash_buffer",
+   "p22_staples_costs",
+   "p23_fortress",
+   "p24_growth_streak_capex",
+   "p25_dividend_event",
+   "p26_pe_band",
+   "p27_tsla_dcf",
+   "a01_cheap_growth",
+   "a02_quality_expensive",
+   "a03_undervalued",
+   "a04_balance_sheet",
+   "a05_deteriorates",
+   "a06_beaten_down",
+   "a07_not_too_big",
+   "a08_low_pe_consistent",
+   "i01_top_n",
+   "i02_sector",
+   "i03_forward_pe",
+   "i04_moving_average",
+   "i05_short"
+  ],
+  "verify": [
+   true,
+   false
+  ],
+  "llm_calls": 199,
+  "input_tokens": 168389,
+  "output_tokens": 199385,
+  "cache_read_tokens": 756413,
+  "cost_usd": null,
+  "backtest_window": [
+   "2019-01-01",
+   "2024-12-31"
+  ]
+ },
+ "report": {
+  "verifier_on": {
+   "clarification": {
+    "tp": 8,
+    "fp": 11,
+    "fn": 0,
+    "precision": 0.42105263157894735,
+    "recall": 1.0,
+    "false_asks": [
+     "p03_googl_meta_thesis",
+     "p07_margin_streak",
+     "p09_buybacks",
+     "p13_big_tech_kill",
+     "p14_compounders",
+     "p16_semis_cluster",
+     "p18_review_margin",
+     "p19_banks",
+     "p21_cash_buffer",
+     "p25_dividend_event",
+     "p26_pe_band"
+    ],
+    "missed": []
+   },
+   "inexpressible": {
+    "n": 5,
+    "detected": 0,
+    "rate": 0.0,
+    "missed": [
+     "i01_top_n",
+     "i02_sector",
+     "i03_forward_pe",
+     "i04_moving_average",
+     "i05_short"
+    ]
+   },
+   "fields": {
+    "graded_specs": 35,
+    "compiled": 20,
+    "accuracy": 0.5652173913043478,
+    "accuracy_non_default": 0.5895953757225434,
+    "exact_spec_rate": 0.42857142857142855,
+    "per_field": {
+     "universe.kind": 0.5714285714285714,
+     "universe.tickers": 0.5714285714285714,
+     "universe.membership": 0.5714285714285714,
+     "rebalance": 0.5714285714285714,
+     "entry": 0.5714285714285714,
+     "exit": 0.45714285714285713,
+     "kill_criteria": 0.5714285714285714,
+     "fair_value.present": 0.5714285714285714,
+     "fair_value.normalize_years": 0.5714285714285714,
+     "fair_value.discount_rate": 0.5714285714285714,
+     "fair_value.my_growth": 0.5714285714285714,
+     "fair_value.horizon_years": 0.5714285714285714,
+     "fair_value.terminal_growth": 0.5714285714285714,
+     "sizing.method": 0.5428571428571428,
+     "sizing.max_positions": 0.5714285714285714,
+     "sizing.initial_weight": 0.5714285714285714,
+     "sizing.max_weight_per_name": 0.5714285714285714,
+     "sizing.max_adds": 0.5714285714285714,
+     "sizing.min_days_between_adds": 0.5714285714285714,
+     "sizing.max_weight_per_cluster": 0.5714285714285714,
+     "sizing.max_gross": 0.5714285714285714,
+     "sizing.clusters": 0.5714285714285714,
+     "costs.bps_per_side": 0.5714285714285714
+    }
+   },
+   "backtest_equivalence": {
+    "equivalent": 15,
+    "different": 20,
+    "rate_of_tested": 0.42857142857142855
+   },
+   "cases": [
+    {
+     "case": "p01_fcf_yield",
+     "status": "compiled",
+     "exact": true,
+     "equivalent": true,
+     "wrong_fields": []
+    },
+    {
+     "case": "p02_growth_margin",
+     "status": "compiled",
+     "exact": false,
+     "equivalent": false,
+     "wrong_fields": [
+      "exit"
+     ]
+    },
+    {
+     "case": "p03_googl_meta_thesis",
+     "status": "needs_clarification",
+     "exact": false,
+     "equivalent": false,
+     "wrong_fields": [
+      "universe.kind",
+      "universe.tickers",
+      "universe.membership",
+      "rebalance",
+      "entry",
+      "exit",
+      "kill_criteria",
+      "fair_value.present",
+      "fair_value.normalize_years",
+      "fair_value.discount_rate",
+      "fair_value.my_growth",
+      "fair_value.horizon_years",
+      "fair_value.terminal_growth",
+      "sizing.method",
+      "sizing.max_positions",
+      "sizing.initial_weight",
+      "sizing.max_weight_per_name",
+      "sizing.max_adds",
+      "sizing.min_days_between_adds",
+      "sizing.max_weight_per_cluster",
+      "sizing.max_gross",
+      "sizing.clusters",
+      "costs.bps_per_side"
+     ]
+    },
+    {
+     "case": "p04_roe_leverage",
+     "status": "compiled",
+     "exact": false,
+     "equivalent": false,
+     "wrong_fields": [
+      "exit"
+     ]
+    },
+    {
+     "case": "p05_pe_eps",
+     "status": "compiled",
+     "exact": true,
+     "equivalent": true,
+     "wrong_fields": []
+    },
+    {
+     "case": "p06_current_members_pb",
+     "status": "compiled",
+     "exact": false,
+     "equivalent": false,
+     "wrong_fields": [
+      "exit"
+     ]
+    },
+    {
+     "case": "p07_margin_streak",
+     "status": "needs_clarification",
+     "exact": false,
+     "equivalent": false,
+     "wrong_fields": [
+      "universe.kind",
+      "universe.tickers",
+      "universe.membership",
+      "rebalance",
+      "entry",
+      "exit",
+      "kill_criteria",
+      "fair_value.present",
+      "fair_value.normalize_years",
+      "fair_value.discount_rate",
+      "fair_value.my_growth",
+      "fair_value.horizon_years",
+      "fair_value.terminal_growth",
+      "sizing.method",
+      "sizing.max_positions",
+      "sizing.initial_weight",
+      "sizing.max_weight_per_name",
+      "sizing.max_adds",
+      "sizing.min_days_between_adds",
+      "sizing.max_weight_per_cluster",
+      "sizing.max_gross",
+      "sizing.clusters",
+      "costs.bps_per_side"
+     ]
+    },
+    {
+     "case": "p08_ev_ebit_caps",
+     "status": "compiled",
+     "exact": true,
+     "equivalent": true,
+     "wrong_fields": []
+    },
+    {
+     "case": "p09_buybacks",
+     "status": "needs_clarification",
+     "exact": false,
+     "equivalent": false,
+     "wrong_fields": [
+      "universe.kind",
+      "universe.tickers",
+      "universe.membership",
+      "rebalance",
+      "entry",
+      "exit",
+      "kill_criteria",
+      "fair_value.present",
+      "fair_value.normalize_years",
+      "fair_value.discount_rate",
+      "fair_value.my_growth",
+      "fair_value.horizon_years",
+      "fair_value.terminal_growth",
+      "sizing.method",
+      "sizing.max_positions",
+      "sizing.initial_weight",
+      "sizing.max_weight_per_name",
+      "sizing.max_adds",
+      "sizing.min_days_between_adds",
+      "sizing.max_weight_per_cluster",
+      "sizing.max_gross",
+      "sizing.clusters",
+      "costs.bps_per_side"
+     ]
+    },
+    {
+     "case": "p10_drawdown_growth",
+     "status": "compiled",
+     "exact": true,
+     "equivalent": true,
+     "wrong_fields": []
+    },
+    {
+     "case": "p11_normalized_pe",
+     "status": "inexpressible",
+     "exact": false,
+     "equivalent": false,
+     "wrong_fields": [
+      "universe.kind",
+      "universe.tickers",
+      "universe.membership",
+      "rebalance",
+      "entry",
+      "exit",
+      "kill_criteria",
+      "fair_value.present",
+      "fair_value.normalize_years",
+      "fair_value.discount_rate",
+      "fair_value.my_growth",
+      "fair_value.horizon_years",
+      "fair_value.terminal_growth",
+      "sizing.method",
+      "sizing.max_positions",
+      "sizing.initial_weight",
+      "sizing.max_weight_per_name",
+      "sizing.max_adds",
+      "sizing.min_days_between_adds",
+      "sizing.max_weight_per_cluster",
+      "sizing.max_gross",
+      "sizing.clusters",
+      "costs.bps_per_side"
+     ]
+    },
+    {
+     "case": "p12_low_capex",
+     "status": "compiled",
+     "exact": true,
+     "equivalent": true,
+     "wrong_fields": []
+    },
+    {
+     "case": "p13_big_tech_kill",
+     "status": "needs_clarification",
+     "exact": false,
+     "equivalent": false,
+     "wrong_fields": [
+      "universe.kind",
+      "universe.tickers",
+      "universe.membership",
+      "rebalance",
+      "entry",
+      "exit",
+      "kill_criteria",
+      "fair_value.present",
+      "fair_value.normalize_years",
+      "fair_value.discount_rate",
+      "fair_value.my_growth",
+      "fair_value.horizon_years",
+      "fair_value.terminal_growth",
+      "sizing.method",
+      "sizing.max_positions",
+      "sizing.initial_weight",
+      "sizing.max_weight_per_name",
+      "sizing.max_adds",
+      "sizing.min_days_between_adds",
+      "sizing.max_weight_per_cluster",
+      "sizing.max_gross",
+      "sizing.clusters",
+      "costs.bps_per_side"
+     ]
+    },
+    {
+     "case": "p14_compounders",
+     "status": "needs_clarification",
+     "exact": false,
+     "equivalent": false,
+     "wrong_fields": [
+      "universe.kind",
+      "universe.tickers",
+      "universe.membership",
+      "rebalance",
+      "entry",
+      "exit",
+      "kill_criteria",
+      "fair_value.present",
+      "fair_value.normalize_years",
+      "fair_value.discount_rate",
+      "fair_value.my_growth",
+      "fair_value.horizon_years",
+      "fair_value.terminal_growth",
+      "sizing.method",
+      "sizing.max_positions",
+      "sizing.initial_weight",
+      "sizing.max_weight_per_name",
+      "sizing.max_adds",
+      "sizing.min_days_between_adds",
+      "sizing.max_weight_per_cluster",
+      "sizing.max_gross",
+      "sizing.clusters",
+      "costs.bps_per_side"
+     ]
+    },
+    {
+     "case": "p15_daily_reversal",
+     "status": "compiled",
+     "exact": true,
+     "equivalent": true,
+     "wrong_fields": []
+    },
+    {
+     "case": "p16_semis_cluster",
+     "status": "needs_clarification",
+     "exact": false,
+     "equivalent": false,
+     "wrong_fields": [
+      "universe.kind",
+      "universe.tickers",
+      "universe.membership",
+      "rebalance",
+      "entry",
+      "exit",
+      "kill_criteria",
+      "fair_value.present",
+      "fair_value.normalize_years",
+      "fair_value.discount_rate",
+      "fair_value.my_growth",
+      "fair_value.horizon_years",
+      "fair_value.terminal_growth",
+      "sizing.method",
+      "sizing.max_positions",
+      "sizing.initial_weight",
+      "sizing.max_weight_per_name",
+      "sizing.max_adds",
+      "sizing.min_days_between_adds",
+      "sizing.max_weight_per_cluster",
+      "sizing.max_gross",
+      "sizing.clusters",
+      "costs.bps_per_side"
+     ]
+    },
+    {
+     "case": "p17_mos_value",
+     "status": "compiled",
+     "exact": true,
+     "equivalent": true,
+     "wrong_fields": []
+    },
+    {
+     "case": "p18_review_margin",
+     "status": "needs_clarification",
+     "exact": false,
+     "equivalent": false,
+     "wrong_fields": [
+      "universe.kind",
+      "universe.tickers",
+      "universe.membership",
+      "rebalance",
+      "entry",
+      "exit",
+      "kill_criteria",
+      "fair_value.present",
+      "fair_value.normalize_years",
+      "fair_value.discount_rate",
+      "fair_value.my_growth",
+      "fair_value.horizon_years",
+      "fair_value.terminal_growth",
+      "sizing.method",
+      "sizing.max_positions",
+      "sizing.initial_weight",
+      "sizing.max_weight_per_name",
+      "sizing.max_adds",
+      "sizing.min_days_between_adds",
+      "sizing.max_weight_per_cluster",
+      "sizing.max_gross",
+      "sizing.clusters",
+      "costs.bps_per_side"
+     ]
+    },
+    {
+     "case": "p19_banks",
+     "status": "needs_clarification",
+     "exact": false,
+     "equivalent": false,
+     "wrong_fields": [
+      "universe.kind",
+      "universe.tickers",
+      "universe.membership",
+      "rebalance",
+      "entry",
+      "exit",
+      "kill_criteria",
+      "fair_value.present",
+      "fair_value.normalize_years",
+      "fair_value.discount_rate",
+      "fair_value.my_growth",
+      "fair_value.horizon_years",
+      "fair_value.terminal_growth",
+      "sizing.method",
+      "sizing.max_positions",
+      "sizing.initial_weight",
+      "sizing.max_weight_per_name",
+      "sizing.max_adds",
+      "sizing.min_days_between_adds",
+      "sizing.max_weight_per_cluster",
+      "sizing.max_gross",
+      "sizing.clusters",
+      "costs.bps_per_side"
+     ]
+    },
+    {
+     "case": "p20_fixed_fraction",
+     "status": "compiled",
+     "exact": true,
+     "equivalent": true,
+     "wrong_fields": []
+    },
+    {
+     "case": "p21_cash_buffer",
+     "status": "needs_clarification",
+     "exact": false,
+     "equivalent": false,
+     "wrong_fields": [
+      "universe.kind",
+      "universe.tickers",
+      "universe.membership",
+      "rebalance",
+      "entry",
+      "exit",
+      "kill_criteria",
+      "fair_value.present",
+      "fair_value.normalize_years",
+      "fair_value.discount_rate",
+      "fair_value.my_growth",
+      "fair_value.horizon_years",
+      "fair_value.terminal_growth",
+      "sizing.method",
+      "sizing.max_positions",
+      "sizing.initial_weight",
+      "sizing.max_weight_per_name",
+      "sizing.max_adds",
+      "sizing.min_days_between_adds",
+      "sizing.max_weight_per_cluster",
+      "sizing.max_gross",
+      "sizing.clusters",
+      "costs.bps_per_side"
+     ]
+    },
+    {
+     "case": "p22_staples_costs",
+     "status": "compiled",
+     "exact": false,
+     "equivalent": false,
+     "wrong_fields": [
+      "exit"
+     ]
+    },
+    {
+     "case": "p23_fortress",
+     "status": "compiled",
+     "exact": true,
+     "equivalent": true,
+     "wrong_fields": []
+    },
+    {
+     "case": "p24_growth_streak_capex",
+     "status": "compiled",
+     "exact": true,
+     "equivalent": true,
+     "wrong_fields": []
+    },
+    {
+     "case": "p25_dividend_event",
+     "status": "needs_clarification",
+     "exact": false,
+     "equivalent": false,
+     "wrong_fields": [
+      "universe.kind",
+      "universe.tickers",
+      "universe.membership",
+      "rebalance",
+      "entry",
+      "exit",
+      "kill_criteria",
+      "fair_value.present",
+      "fair_value.normalize_years",
+      "fair_value.discount_rate",
+      "fair_value.my_growth",
+      "fair_value.horizon_years",
+      "fair_value.terminal_growth",
+      "sizing.method",
+      "sizing.max_positions",
+      "sizing.initial_weight",
+      "sizing.max_weight_per_name",
+      "sizing.max_adds",
+      "sizing.min_days_between_adds",
+      "sizing.max_weight_per_cluster",
+      "sizing.max_gross",
+      "sizing.clusters",
+      "costs.bps_per_side"
+     ]
+    },
+    {
+     "case": "p26_pe_band",
+     "status": "needs_clarification",
+     "exact": false,
+     "equivalent": false,
+     "wrong_fields": [
+      "universe.kind",
+      "universe.tickers",
+      "universe.membership",
+      "rebalance",
+      "entry",
+      "exit",
+      "kill_criteria",
+      "fair_value.present",
+      "fair_value.normalize_years",
+      "fair_value.discount_rate",
+      "fair_value.my_growth",
+      "fair_value.horizon_years",
+      "fair_value.terminal_growth",
+      "sizing.method",
+      "sizing.max_positions",
+      "sizing.initial_weight",
+      "sizing.max_weight_per_name",
+      "sizing.max_adds",
+      "sizing.min_days_between_adds",
+      "sizing.max_weight_per_cluster",
+      "sizing.max_gross",
+      "sizing.clusters",
+      "costs.bps_per_side"
+     ]
+    },
+    {
+     "case": "p27_tsla_dcf",
+     "status": "compiled",
+     "exact": true,
+     "equivalent": true,
+     "wrong_fields": []
+    },
+    {
+     "case": "a01_cheap_growth",
+     "status": "compiled",
+     "exact": true,
+     "equivalent": true,
+     "wrong_fields": []
+    },
+    {
+     "case": "a02_quality_expensive",
+     "status": "needs_clarification",
+     "exact": false,
+     "equivalent": false,
+     "wrong_fields": [
+      "universe.kind",
+      "universe.tickers",
+      "universe.membership",
+      "rebalance",
+      "entry",
+      "exit",
+      "kill_criteria",
+      "fair_value.present",
+      "fair_value.normalize_years",
+      "fair_value.discount_rate",
+      "fair_value.my_growth",
+      "fair_value.horizon_years",
+      "fair_value.terminal_growth",
+      "sizing.method",
+      "sizing.max_positions",
+      "sizing.initial_weight",
+      "sizing.max_weight_per_name",
+      "sizing.max_adds",
+      "sizing.min_days_between_adds",
+      "sizing.max_weight_per_cluster",
+      "sizing.max_gross",
+      "sizing.clusters",
+      "costs.bps_per_side"
+     ]
+    },
+    {
+     "case": "a03_undervalued",
+     "status": "compiled",
+     "exact": true,
+     "equivalent": true,
+     "wrong_fields": []
+    },
+    {
+     "case": "a04_balance_sheet",
+     "status": "needs_clarification",
+     "exact": false,
+     "equivalent": false,
+     "wrong_fields": [
+      "universe.kind",
+      "universe.tickers",
+      "universe.membership",
+      "rebalance",
+      "entry",
+      "exit",
+      "kill_criteria",
+      "fair_value.present",
+      "fair_value.normalize_years",
+      "fair_value.discount_rate",
+      "fair_value.my_growth",
+      "fair_value.horizon_years",
+      "fair_value.terminal_growth",
+      "sizing.method",
+      "sizing.max_positions",
+      "sizing.initial_weight",
+      "sizing.max_weight_per_name",
+      "sizing.max_adds",
+      "sizing.min_days_between_adds",
+      "sizing.max_weight_per_cluster",
+      "sizing.max_gross",
+      "sizing.clusters",
+      "costs.bps_per_side"
+     ]
+    },
+    {
+     "case": "a05_deteriorates",
+     "status": "compiled",
+     "exact": true,
+     "equivalent": true,
+     "wrong_fields": []
+    },
+    {
+     "case": "a06_beaten_down",
+     "status": "needs_clarification",
+     "exact": false,
+     "equivalent": false,
+     "wrong_fields": [
+      "universe.kind",
+      "universe.tickers",
+      "universe.membership",
+      "rebalance",
+      "entry",
+      "exit",
+      "kill_criteria",
+      "fair_value.present",
+      "fair_value.normalize_years",
+      "fair_value.discount_rate",
+      "fair_value.my_growth",
+      "fair_value.horizon_years",
+      "fair_value.terminal_growth",
+      "sizing.method",
+      "sizing.max_positions",
+      "sizing.initial_weight",
+      "sizing.max_weight_per_name",
+      "sizing.max_adds",
+      "sizing.min_days_between_adds",
+      "sizing.max_weight_per_cluster",
+      "sizing.max_gross",
+      "sizing.clusters",
+      "costs.bps_per_side"
+     ]
+    },
+    {
+     "case": "a07_not_too_big",
+     "status": "compiled",
+     "exact": false,
+     "equivalent": false,
+     "wrong_fields": [
+      "sizing.method"
+     ]
+    },
+    {
+     "case": "a08_low_pe_consistent",
+     "status": "compiled",
+     "exact": true,
+     "equivalent": true,
+     "wrong_fields": []
+    }
+   ]
+  },
+  "verifier_off": {
+   "clarification": {
+    "tp": 8,
+    "fp": 4,
+    "fn": 0,
+    "precision": 0.6666666666666666,
+    "recall": 1.0,
+    "false_asks": [
+     "p09_buybacks",
+     "p14_compounders",
+     "p16_semis_cluster",
+     "p21_cash_buffer"
+    ],
+    "missed": []
+   },
+   "inexpressible": {
+    "n": 5,
+    "detected": 0,
+    "rate": 0.0,
+    "missed": [
+     "i01_top_n",
+     "i02_sector",
+     "i03_forward_pe",
+     "i04_moving_average",
+     "i05_short"
+    ]
+   },
+   "fields": {
+    "graded_specs": 35,
+    "compiled": 29,
+    "accuracy": 0.8198757763975155,
+    "accuracy_non_default": 0.8670520231213873,
+    "exact_spec_rate": 0.6285714285714286,
+    "per_field": {
+     "universe.kind": 0.8285714285714286,
+     "universe.tickers": 0.8285714285714286,
+     "universe.membership": 0.8285714285714286,
+     "rebalance": 0.8285714285714286,
+     "entry": 0.8,
+     "exit": 0.6571428571428571,
+     "kill_criteria": 0.8285714285714286,
+     "fair_value.present": 0.8285714285714286,
+     "fair_value.normalize_years": 0.8285714285714286,
+     "fair_value.discount_rate": 0.8285714285714286,
+     "fair_value.my_growth": 0.8285714285714286,
+     "fair_value.horizon_years": 0.8285714285714286,
+     "fair_value.terminal_growth": 0.8285714285714286,
+     "sizing.method": 0.8285714285714286,
+     "sizing.max_positions": 0.8285714285714286,
+     "sizing.initial_weight": 0.8285714285714286,
+     "sizing.max_weight_per_name": 0.8285714285714286,
+     "sizing.max_adds": 0.8285714285714286,
+     "sizing.min_days_between_adds": 0.8285714285714286,
+     "sizing.max_weight_per_cluster": 0.8285714285714286,
+     "sizing.max_gross": 0.8285714285714286,
+     "sizing.clusters": 0.8285714285714286,
+     "costs.bps_per_side": 0.8285714285714286
+    }
+   },
+   "backtest_equivalence": {
+    "equivalent": 22,
+    "different": 13,
+    "rate_of_tested": 0.6285714285714286
+   },
+   "cases": [
+    {
+     "case": "p01_fcf_yield",
+     "status": "compiled",
+     "exact": true,
+     "equivalent": true,
+     "wrong_fields": []
+    },
+    {
+     "case": "p02_growth_margin",
+     "status": "compiled",
+     "exact": false,
+     "equivalent": false,
+     "wrong_fields": [
+      "exit"
+     ]
+    },
+    {
+     "case": "p03_googl_meta_thesis",
+     "status": "compiled",
+     "exact": true,
+     "equivalent": true,
+     "wrong_fields": []
+    },
+    {
+     "case": "p04_roe_leverage",
+     "status": "compiled",
+     "exact": false,
+     "equivalent": false,
+     "wrong_fields": [
+      "exit"
+     ]
+    },
+    {
+     "case": "p05_pe_eps",
+     "status": "compiled",
+     "exact": true,
+     "equivalent": true,
+     "wrong_fields": []
+    },
+    {
+     "case": "p06_current_members_pb",
+     "status": "compiled",
+     "exact": false,
+     "equivalent": false,
+     "wrong_fields": [
+      "exit"
+     ]
+    },
+    {
+     "case": "p07_margin_streak",
+     "status": "compiled",
+     "exact": true,
+     "equivalent": true,
+     "wrong_fields": []
+    },
+    {
+     "case": "p08_ev_ebit_caps",
+     "status": "compiled",
+     "exact": true,
+     "equivalent": true,
+     "wrong_fields": []
+    },
+    {
+     "case": "p09_buybacks",
+     "status": "needs_clarification",
+     "exact": false,
+     "equivalent": false,
+     "wrong_fields": [
+      "universe.kind",
+      "universe.tickers",
+      "universe.membership",
+      "rebalance",
+      "entry",
+      "exit",
+      "kill_criteria",
+      "fair_value.present",
+      "fair_value.normalize_years",
+      "fair_value.discount_rate",
+      "fair_value.my_growth",
+      "fair_value.horizon_years",
+      "fair_value.terminal_growth",
+      "sizing.method",
+      "sizing.max_positions",
+      "sizing.initial_weight",
+      "sizing.max_weight_per_name",
+      "sizing.max_adds",
+      "sizing.min_days_between_adds",
+      "sizing.max_weight_per_cluster",
+      "sizing.max_gross",
+      "sizing.clusters",
+      "costs.bps_per_side"
+     ]
+    },
+    {
+     "case": "p10_drawdown_growth",
+     "status": "compiled",
+     "exact": true,
+     "equivalent": true,
+     "wrong_fields": []
+    },
+    {
+     "case": "p11_normalized_pe",
+     "status": "compiled",
+     "exact": false,
+     "equivalent": false,
+     "wrong_fields": [
+      "exit"
+     ]
+    },
+    {
+     "case": "p12_low_capex",
+     "status": "compiled",
+     "exact": true,
+     "equivalent": true,
+     "wrong_fields": []
+    },
+    {
+     "case": "p13_big_tech_kill",
+     "status": "compiled",
+     "exact": true,
+     "equivalent": true,
+     "wrong_fields": []
+    },
+    {
+     "case": "p14_compounders",
+     "status": "needs_clarification",
+     "exact": false,
+     "equivalent": false,
+     "wrong_fields": [
+      "universe.kind",
+      "universe.tickers",
+      "universe.membership",
+      "rebalance",
+      "entry",
+      "exit",
+      "kill_criteria",
+      "fair_value.present",
+      "fair_value.normalize_years",
+      "fair_value.discount_rate",
+      "fair_value.my_growth",
+      "fair_value.horizon_years",
+      "fair_value.terminal_growth",
+      "sizing.method",
+      "sizing.max_positions",
+      "sizing.initial_weight",
+      "sizing.max_weight_per_name",
+      "sizing.max_adds",
+      "sizing.min_days_between_adds",
+      "sizing.max_weight_per_cluster",
+      "sizing.max_gross",
+      "sizing.clusters",
+      "costs.bps_per_side"
+     ]
+    },
+    {
+     "case": "p15_daily_reversal",
+     "status": "compiled",
+     "exact": true,
+     "equivalent": true,
+     "wrong_fields": []
+    },
+    {
+     "case": "p16_semis_cluster",
+     "status": "needs_clarification",
+     "exact": false,
+     "equivalent": false,
+     "wrong_fields": [
+      "universe.kind",
+      "universe.tickers",
+      "universe.membership",
+      "rebalance",
+      "entry",
+      "exit",
+      "kill_criteria",
+      "fair_value.present",
+      "fair_value.normalize_years",
+      "fair_value.discount_rate",
+      "fair_value.my_growth",
+      "fair_value.horizon_years",
+      "fair_value.terminal_growth",
+      "sizing.method",
+      "sizing.max_positions",
+      "sizing.initial_weight",
+      "sizing.max_weight_per_name",
+      "sizing.max_adds",
+      "sizing.min_days_between_adds",
+      "sizing.max_weight_per_cluster",
+      "sizing.max_gross",
+      "sizing.clusters",
+      "costs.bps_per_side"
+     ]
+    },
+    {
+     "case": "p17_mos_value",
+     "status": "compiled",
+     "exact": true,
+     "equivalent": true,
+     "wrong_fields": []
+    },
+    {
+     "case": "p18_review_margin",
+     "status": "compiled",
+     "exact": true,
+     "equivalent": true,
+     "wrong_fields": []
+    },
+    {
+     "case": "p19_banks",
+     "status": "compiled",
+     "exact": true,
+     "equivalent": true,
+     "wrong_fields": []
+    },
+    {
+     "case": "p20_fixed_fraction",
+     "status": "compiled",
+     "exact": true,
+     "equivalent": true,
+     "wrong_fields": []
+    },
+    {
+     "case": "p21_cash_buffer",
+     "status": "needs_clarification",
+     "exact": false,
+     "equivalent": false,
+     "wrong_fields": [
+      "universe.kind",
+      "universe.tickers",
+      "universe.membership",
+      "rebalance",
+      "entry",
+      "exit",
+      "kill_criteria",
+      "fair_value.present",
+      "fair_value.normalize_years",
+      "fair_value.discount_rate",
+      "fair_value.my_growth",
+      "fair_value.horizon_years",
+      "fair_value.terminal_growth",
+      "sizing.method",
+      "sizing.max_positions",
+      "sizing.initial_weight",
+      "sizing.max_weight_per_name",
+      "sizing.max_adds",
+      "sizing.min_days_between_adds",
+      "sizing.max_weight_per_cluster",
+      "sizing.max_gross",
+      "sizing.clusters",
+      "costs.bps_per_side"
+     ]
+    },
+    {
+     "case": "p22_staples_costs",
+     "status": "compiled",
+     "exact": false,
+     "equivalent": false,
+     "wrong_fields": [
+      "exit"
+     ]
+    },
+    {
+     "case": "p23_fortress",
+     "status": "compiled",
+     "exact": true,
+     "equivalent": true,
+     "wrong_fields": []
+    },
+    {
+     "case": "p24_growth_streak_capex",
+     "status": "compiled",
+     "exact": true,
+     "equivalent": true,
+     "wrong_fields": []
+    },
+    {
+     "case": "p25_dividend_event",
+     "status": "compiled",
+     "exact": true,
+     "equivalent": true,
+     "wrong_fields": []
+    },
+    {
+     "case": "p26_pe_band",
+     "status": "compiled",
+     "exact": false,
+     "equivalent": false,
+     "wrong_fields": [
+      "exit"
+     ]
+    },
+    {
+     "case": "p27_tsla_dcf",
+     "status": "compiled",
+     "exact": true,
+     "equivalent": true,
+     "wrong_fields": []
+    },
+    {
+     "case": "a01_cheap_growth",
+     "status": "compiled",
+     "exact": true,
+     "equivalent": true,
+     "wrong_fields": []
+    },
+    {
+     "case": "a02_quality_expensive",
+     "status": "compiled",
+     "exact": false,
+     "equivalent": false,
+     "wrong_fields": [
+      "entry"
+     ]
+    },
+    {
+     "case": "a03_undervalued",
+     "status": "compiled",
+     "exact": true,
+     "equivalent": true,
+     "wrong_fields": []
+    },
+    {
+     "case": "a04_balance_sheet",
+     "status": "needs_clarification",
+     "exact": false,
+     "equivalent": false,
+     "wrong_fields": [
+      "universe.kind",
+      "universe.tickers",
+      "universe.membership",
+      "rebalance",
+      "entry",
+      "exit",
+      "kill_criteria",
+      "fair_value.present",
+      "fair_value.normalize_years",
+      "fair_value.discount_rate",
+      "fair_value.my_growth",
+      "fair_value.horizon_years",
+      "fair_value.terminal_growth",
+      "sizing.method",
+      "sizing.max_positions",
+      "sizing.initial_weight",
+      "sizing.max_weight_per_name",
+      "sizing.max_adds",
+      "sizing.min_days_between_adds",
+      "sizing.max_weight_per_cluster",
+      "sizing.max_gross",
+      "sizing.clusters",
+      "costs.bps_per_side"
+     ]
+    },
+    {
+     "case": "a05_deteriorates",
+     "status": "compiled",
+     "exact": true,
+     "equivalent": true,
+     "wrong_fields": []
+    },
+    {
+     "case": "a06_beaten_down",
+     "status": "needs_clarification",
+     "exact": false,
+     "equivalent": false,
+     "wrong_fields": [
+      "universe.kind",
+      "universe.tickers",
+      "universe.membership",
+      "rebalance",
+      "entry",
+      "exit",
+      "kill_criteria",
+      "fair_value.present",
+      "fair_value.normalize_years",
+      "fair_value.discount_rate",
+      "fair_value.my_growth",
+      "fair_value.horizon_years",
+      "fair_value.terminal_growth",
+      "sizing.method",
+      "sizing.max_positions",
+      "sizing.initial_weight",
+      "sizing.max_weight_per_name",
+      "sizing.max_adds",
+      "sizing.min_days_between_adds",
+      "sizing.max_weight_per_cluster",
+      "sizing.max_gross",
+      "sizing.clusters",
+      "costs.bps_per_side"
+     ]
+    },
+    {
+     "case": "a07_not_too_big",
+     "status": "compiled",
+     "exact": true,
+     "equivalent": true,
+     "wrong_fields": []
+    },
+    {
+     "case": "a08_low_pe_consistent",
+     "status": "compiled",
+     "exact": true,
+     "equivalent": true,
+     "wrong_fields": []
+    }
+   ]
+  }
+ }
+}
