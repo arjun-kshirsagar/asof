@@ -469,10 +469,33 @@ Tasks tagged `[human]` are not for agents.
     picks only the ones that recovered.
   - Free data (T08b decision): 55% of leavers have no prices, so the historical arm is
     itself flattered and these gaps understate the bias.
-- [ ] **T20** Experiment 3: LLM hindsight. deps: T16, T13
+- [x] **T20** Experiment 3: LLM hindsight. deps: T16, T13 (d74f472)
   About 200 8-Ks, labelled with company and dates visible vs masked. Compare how
   well each set of labels predicts next-month returns, with CIs. Pre-register the
   analysis in `research/exp3_plan.md` **before** looking at results.
+  - The plan, the sample (200 earnings 8-Ks, 22–23 per year 2016–2024, 166
+    companies) and the harness were committed before any labelling. Harness
+    `research/exp3_hindsight.py`. Results in `research/results/exp3/` (labels.csv
+    holds labels and outcomes only, no filing text).
+  - 400 labels via Codex CLI (plan default model), all defences on. The run spanned
+    one Codex usage-limit reset with the same model. 0 quotes failed the check; 7
+    filings per arm were `irrelevant` and excluded as planned.
+  - **Result: null, with no detectable hindsight.** IC (Spearman with next-month
+    excess return vs SPY): unmasked −0.003 [−0.13, +0.12], masked −0.002 [−0.14,
+    +0.13]. Paired difference −0.001 [−0.055, +0.059], n = 193. The labels agree
+    between arms on 96% of filings (7 disagreements).
+  - Reading: with name and date visible, the model labelled essentially as it did
+    blind, and neither set predicts next-month returns. At n = 193 this rules out a
+    large hindsight effect for this model, topic and label scheme, not a small one.
+    Caveats:
+    - the label is coarse (no filing was labelled `broken`), so it is a weak
+      instrument
+    - masking can't hide products or segment names, which works against finding a
+      difference
+    - the prompt tells the model not to use outside knowledge, so this measures
+      leakage despite that instruction
+  - Masking bug found and fixed before labelling: SEC names carry state tags
+    ("ENTERGY CORP /DE/"), which hid the plain name from the mask.
 - [x] **T21** Experiment 4: strategy-iteration overfitting. deps: T14, T12, T13 (12e6d04)
   For about 5 base ideas, generate N variants each through the compiler. Pick
   the best on 2015–2021 and evaluate on 2022–2025. Report the in-sample vs
