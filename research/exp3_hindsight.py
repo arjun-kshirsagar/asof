@@ -387,7 +387,7 @@ def chart(res: dict, path: Path) -> None:
         ax.scatter([est[k]], [y[k]], color=colors[k], s=40, zorder=3)
     ax.axvline(0, color="#6b7280", lw=0.8)
     ax.set_yticks(y, names)
-    ax.set_xlabel("Spearman IC with next-month excess return (95% month-cluster bootstrap CI)")
+    ax.set_xlabel("Spearman IC vs next-month excess return (95% CI, month-cluster bootstrap)", fontsize=8)
     ax.set_title("Experiment 3: LLM hindsight", fontsize=10)
     ax.spines[["top", "right"]].set_visible(False)
     fig.tight_layout()
