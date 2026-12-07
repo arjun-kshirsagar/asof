@@ -311,6 +311,20 @@ Tasks tagged `[human]` are not for agents.
     documented default), and the verifier flagged sizing defaults as mismatches on
     all 3 drafts, so the compile failed. No prompt was changed in response; that's
     the human's call before T15b.
+  - Fix (human-approved, 2026-12-07, before T15b): each verifier finding now says
+    whether the spec `spec_adds` something the text doesn't say, or `spec_differs`
+    from what the text says. Code drops a `spec_adds` finding (mismatch or
+    ambiguous) on a field still at its model default, since that is the verifier
+    flagging a documented default the text was silent on, and records it in the trace.
+    A default the drafter wrongly kept is `spec_differs` and still redrafts. The
+    verifier prompt gained one sentence about `about`.
+  - Fourth provider, `claude-cli`: Claude Code print mode (`claude -p`) on a Claude
+    subscription, set by `ASOF_CLAUDE_CLI_CONFIG_DIR` (the account's config dir),
+    `ASOF_CLAUDE_CLI_MODEL` (default `sonnet`) and `ASOF_CLAUDE_CLI_EFFORT` (default
+    `high`). Our system prompt replaces Claude Code's, with no tools and no MCP
+    servers, in an empty temp dir. That makes it close to a bare call, about 1k
+    tokens of overhead vs about 20k for Codex. Live: the FCF strategy that failed on
+    Codex compiled in 3 calls (Sonnet 5.5).
   - Tests use a scripted fake LLM and a mocked SDK. The first live run caught what
     mocks couldn't: the API rejected the drafter schema ("compiled grammar is too
     large", 28 `anyOf` branches). Conditions are now one flat object with a `kind`,
@@ -459,17 +473,63 @@ Tasks tagged `[human]` are not for agents.
   About 200 8-Ks, labelled with company and dates visible vs masked. Compare how
   well each set of labels predicts next-month returns, with CIs. Pre-register the
   analysis in `research/exp3_plan.md` **before** looking at results.
-- [ ] **T21** Experiment 4: strategy-iteration overfitting. deps: T14, T12, T13
+- [x] **T21** Experiment 4: strategy-iteration overfitting. deps: T14, T12, T13 (12e6d04)
   For about 5 base ideas, generate N variants each through the compiler. Pick
   the best on 2015–2021 and evaluate on 2022–2025. Report the in-sample vs
   holdout Sharpe decay and the deflated Sharpe ratio as a function of N.
+  - Plan `research/exp4_plan.md` (committed before any compile). Harness
+    `research/exp4_overfit.py`. Report and chart in `research/results/exp4/`.
+  - 100 English variants (5 ideas × 20) compiled with `claude-cli` (Sonnet 5.5). 72
+    compiled; 28 got a clarifying question and were excluded per the plan. 16 of
+    20 "quality" variants were asked when a holding is sold, a fair gap in the
+    template's wording, so quality only reaches N = 2. In-sample 2016–2021 (2015 is
+    warm-up), holdout 2022–2025, one run per variant.
+  - **Result:**
+    - Picking the best of N raises the pick's in-sample Sharpe (0.84 at N = 1, 0.92
+      at N = 10, 1.06 at N = 20). Its holdout Sharpe stays flat (0.56, 0.61, 0.60),
+      level with the median variant's holdout (0.62). Selection buys in-sample
+      Sharpe and nothing out of sample.
+    - Most of the measured decay (+0.27 already at N = 1) is the holdout period
+      being weaker, not selection. Selection adds about +0.04 at N = 10 averaged over
+      ideas, and +0.21 for `value` at N = 20.
+    - The rank correlation of in-sample and holdout Sharpe across all variants is
+      +0.14.
+  - **The DSR did not flag it:** about 0.97 at every N, close to the undeflated PSR.
+    Two reasons. The trials are near-copies of one idea, so the spread of trial
+    Sharpes, and hence the deflation, is small. And the benchmark is Sharpe 0, which
+    any long-only S&P 500 strategy beats on market beta alone. Lesson for the
+    write-up: on long-only equity strategies, deflate against the market's Sharpe
+    or test excess returns; the DSR's default benchmark of 0 is too weak a bar.
+  - The N = 20 row comes from the `value` idea alone (the only idea with 20
+    compiled variants), so its CI is degenerate.
 
 ### Ship
-- [ ] **T22** HTTP API. deps: T14, T12
+- [x] **T22** HTTP API. deps: T14, T12 (72622fe)
   Minimal service: `POST /compile`, `POST /backtest` (spec + mode), `GET /health`.
-- [ ] **T23** Docker and CI. deps: T22
+  - `core/api.py` (FastAPI), run with `uv run uvicorn core.api:app`.
+  - `/compile` returns the compiler's proposal marked "confirm before use".
+    Unknown request fields are rejected (`extra="forbid"`), and a usage limit becomes
+    HTTP 429.
+  - `/backtest` takes a spec, mode, window and capital, and returns summary stats,
+    the equity curve and the trade log. Specs with event conditions need `events`
+    naming stored labels (variant/provider/model), so a backtest never calls an LLM.
+    Spec rule violations come back as 422 with the validator's message.
+  - The LLM provider comes from `ASOF_LLM_PROVIDER`. No route can place an order, and
+    a test checks the route list.
+- [x] **T23** Docker and CI. deps: T22 (d5dac5e)
   Production Dockerfile. A GitHub Actions workflow that runs pytest against a
   Postgres service container on every push.
+  - `Dockerfile`: two stages, uv 0.13.3, `uv sync --locked --no-dev`. It runs as
+    non-root uid 10001 and has a `/health` healthcheck. No secrets or data are baked
+    in; `.dockerignore` excludes `.env`, data, research and tests. Locally the image
+    is 778 MB and `/health` answered `ok` against the compose database.
+  - `docker compose --profile api up` runs the API next to Postgres. Config and keys
+    come from the environment.
+  - `.github/workflows/ci.yml`: on every push and PR, `uv sync --locked` and pytest
+    against a Postgres 16 service container. The job fails if the DB tests skipped,
+    since AGENTS.md says a skipped run doesn't count. A second job builds the image
+    and imports the app.
+  - Not yet seen running on GitHub: it runs once the human pushes.
 - [ ] **T24** `[decision]` Deploy to AWS. deps: T23
   ECS Fargate behind an ALB, with RDS Postgres, defined as infrastructure as code.
   Ask before choosing CDK or Terraform, and before creating any AWS resource.

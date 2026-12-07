@@ -9,6 +9,12 @@ The provider is chosen by config: get_llm() reads ASOF_LLM_PROVIDER (default
   openai     ASOF_OPENAI_MODEL (required, no default), ASOF_OPENAI_EFFORT (default
              high). Credentials: OPENAI_API_KEY. Responses API with strict JSON-schema
              output and store=False.
+  claude-cli Claude Code in print mode (`claude -p`) on a Claude subscription: no API
+             billing. ASOF_CLAUDE_CLI_CONFIG_DIR (the account's config dir, e.g. the
+             one behind a `claude_<name>` alias), ASOF_CLAUDE_CLI_MODEL (default
+             sonnet), ASOF_CLAUDE_CLI_EFFORT (default high). Our system prompt
+             replaces Claude Code's, tools and MCP servers are off, and each call runs
+             in an empty temp dir, so it is close to a bare model call.
   codex      The Codex CLI (`codex exec`) on a ChatGPT plan: no API key, uses the plan's
              allowance. ASOF_CODEX_MODEL (default: the plan's Codex default),
              ASOF_CODEX_EFFORT (default high), ASOF_CODEX_TIMEOUT seconds (default 600).
@@ -66,6 +72,7 @@ class CallRecord:
     cache_read_tokens: int
     cache_write_tokens: int
     stop_reason: str
+    cost_usd: float | None = None  # list-price figure some providers report; notional on subscriptions
 
 
 class LLM(Protocol):
@@ -303,7 +310,81 @@ class CodexCLILLM:
         return _parse(agent, text, schema)
 
 
-PROVIDERS = {"anthropic": AnthropicLLM, "openai": OpenAILLM, "codex": CodexCLILLM}
+class ClaudeCLILLM:
+    """Same contract, through Claude Code print mode with --json-schema."""
+
+    def __init__(self, model: str | None = None, effort: str | None = None, config_dir: str | None = None,
+                 timeout: int | None = None, binary: str | None = None):
+        import shutil
+
+        load_env()
+        self.binary = binary or shutil.which("claude")
+        if not self.binary:
+            raise LLMError("claude CLI not found on PATH")
+        self.model = model or os.environ.get("ASOF_CLAUDE_CLI_MODEL", "sonnet")
+        self.effort = effort or os.environ.get("ASOF_CLAUDE_CLI_EFFORT", "high")
+        self.config_dir = config_dir or os.environ.get("ASOF_CLAUDE_CLI_CONFIG_DIR") or None
+        self.timeout = timeout or int(os.environ.get("ASOF_CLAUDE_CLI_TIMEOUT", "600"))
+        self.calls: list[CallRecord] = []
+
+    def command(self, system_file: str, schema: dict) -> list[str]:
+        return [self.binary, "-p", "--model", self.model, "--effort", self.effort, "--output-format", "json",
+                "--json-schema", json.dumps(schema), "--system-prompt-file", system_file,
+                "--tools", "", "--strict-mcp-config", "--no-session-persistence"]
+
+    def ask(self, *, agent: str, system: list[str], user: str, schema: type[T]) -> T:
+        import subprocess
+        import tempfile
+
+        # An empty system prompt would fall back to Claude Code's own; use a neutral one.
+        sys_text = "\n\n".join(x for x in system if x) or "Follow the instructions in the user's message."
+        env = {**os.environ, **({"CLAUDE_CONFIG_DIR": self.config_dir} if self.config_dir else {})}
+        t0 = time.monotonic()
+        with tempfile.TemporaryDirectory(prefix="asof-claude-") as d:
+            sp = Path(d, "system.txt")
+            sp.write_text(sys_text)
+            try:
+                proc = subprocess.run(self.command(str(sp), strict_schema(schema)), input=user, cwd=d, env=env,
+                                      capture_output=True, text=True, timeout=self.timeout)
+            except subprocess.TimeoutExpired as e:
+                raise LLMError(f"{agent}: claude timed out after {self.timeout}s") from e
+        try:
+            out = json.loads(proc.stdout)
+        except json.JSONDecodeError:
+            out = {}
+        u = out.get("usage") or {}
+        models = list((out.get("modelUsage") or {}).keys())
+        failed = proc.returncode != 0 or out.get("is_error") or not out
+        rec = CallRecord(
+            agent=agent, provider="claude-cli", model=models[0] if models else self.model,
+            prompt_hash=prompt_hash(system, user, schema), latency_ms=round((time.monotonic() - t0) * 1000),
+            input_tokens=(u.get("input_tokens") or 0) + (u.get("cache_creation_input_tokens") or 0),
+            output_tokens=u.get("output_tokens") or 0,
+            cache_read_tokens=u.get("cache_read_input_tokens") or 0,
+            cache_write_tokens=u.get("cache_creation_input_tokens") or 0,
+            stop_reason="failed" if failed else str(out.get("stop_reason") or out.get("subtype") or ""),
+            cost_usd=out.get("total_cost_usd"),
+        )
+        _record(self.calls, rec)
+        if failed:
+            detail = str(out.get("result") or out.get("api_error_status") or proc.stderr.strip()[-500:]
+                         or f"exit {proc.returncode}")
+            low = detail.lower()
+            if "usage limit" in low or "rate limit" in low or "429" in low or "limit reached" in low:
+                raise LLMUsageLimit(f"{agent}: claude usage limit: {detail[:300]}")
+            raise LLMError(f"{agent}: claude failed: {detail[:500]}")
+        if out.get("stop_reason") == "refusal":
+            raise LLMRefused(f"{agent}: refused")
+        structured = out.get("structured_output")
+        if structured is not None:
+            try:
+                return schema.model_validate(structured)
+            except ValidationError as e:
+                raise LLMError(f"{agent}: output did not match schema: {e}") from e
+        return _parse(agent, out.get("result"), schema)
+
+
+PROVIDERS = {"anthropic": AnthropicLLM, "openai": OpenAILLM, "codex": CodexCLILLM, "claude-cli": ClaudeCLILLM}
 
 
 def get_llm(provider: str | None = None) -> LLM:
@@ -317,6 +398,6 @@ def get_llm(provider: str | None = None) -> LLM:
 
 def describe(llm) -> tuple[str, str]:
     """(provider, model) for records and reports."""
-    names = {AnthropicLLM: "anthropic", OpenAILLM: "openai", CodexCLILLM: "codex"}
+    names = {AnthropicLLM: "anthropic", OpenAILLM: "openai", CodexCLILLM: "codex", ClaudeCLILLM: "claude-cli"}
     provider = names.get(type(llm), type(llm).__name__)
     return provider, getattr(llm, "model", None) or f"{provider}-default"

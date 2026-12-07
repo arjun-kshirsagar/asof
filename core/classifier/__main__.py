@@ -26,7 +26,7 @@ async def main() -> None:
     p = argparse.ArgumentParser()
     p.add_argument("cmd", choices=["label", "one"])
     p.add_argument("--topic", required=True)
-    p.add_argument("--provider", choices=["anthropic", "openai", "codex"])
+    p.add_argument("--provider", choices=["anthropic", "openai", "codex", "claude-cli"])
     p.add_argument("--accn")
     p.add_argument("--tickers", nargs="*")
     p.add_argument("--items", nargs="*")

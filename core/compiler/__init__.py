@@ -9,6 +9,9 @@ Pipeline:
                 errors go back to the drafter (up to max_drafts attempts in total).
   3. verifier   Back-translates the spec to English and lists discrepancies.
                 "mismatch" -> back to the drafter with the discrepancies.
+                A "spec_adds" finding (mismatch or ambiguous) on a field that still
+                holds its documented default is the verifier flagging a default the
+                text was silent on; code drops it and records it in the trace.
                 "ambiguous" -> the clarifier turns them into a question for the user.
      verify=False skips this step (for the eval's with/without comparison).
 
@@ -18,6 +21,7 @@ Answer a question by calling again with clarifications=[(question, answer), ...]
 from __future__ import annotations
 
 import json
+import re
 from dataclasses import dataclass, field
 from typing import Literal
 
@@ -54,7 +58,30 @@ class DrafterOut(_O):
 class Discrepancy(_O):
     field: str
     kind: Literal["mismatch", "ambiguous"]
+    # spec_adds: the spec has something the text doesn't say. spec_differs: the spec
+    # misses or changes something the text says.
+    about: Literal["spec_adds", "spec_differs"]
     detail: str
+
+
+def holds_default(spec: Strategy, path: str) -> bool:
+    """True if the field at `path` (e.g. "sizing.max_positions") exists in the spec and
+    still has its model default. Unknown paths and list items are never defaults."""
+    parts = [p for p in re.split(r"[.\[\]]+", path.strip()) if p]
+    if not parts:
+        return False
+    obj: object = spec
+    parent, name = None, None
+    for part in parts:
+        if not isinstance(obj, BaseModel) or part not in type(obj).model_fields:
+            return False
+        parent, name = obj, part
+        obj = getattr(obj, part)
+    f = type(parent).model_fields[name]
+    if f.is_required():
+        return False
+    default = f.default_factory() if f.default_factory is not None else f.default
+    return obj == default
 
 
 class VerifierOut(_O):
@@ -142,8 +169,15 @@ def compile_strategy(
                         schema=VerifierOut)
             res.back_translation, res.discrepancies = v.back_translation, v.discrepancies
             res.trace.append({"agent": "verifier", "discrepancies": [x.model_dump() for x in v.discrepancies]})
-            ambiguous = [x for x in v.discrepancies if x.kind == "ambiguous"]
-            mismatches = [x for x in v.discrepancies if x.kind == "mismatch"]
+            # A "spec_adds" finding on a field still at its documented default is the verifier
+            # flagging a default the text was silent on: dropped, whether called a
+            # mismatch or an ambiguity. Findings about what the text says still count.
+            dropped = [x for x in v.discrepancies if x.about == "spec_adds" and holds_default(spec, x.field)]
+            ambiguous = [x for x in v.discrepancies if x.kind == "ambiguous" and x not in dropped]
+            mismatches = [x for x in v.discrepancies if x.kind == "mismatch" and x not in dropped]
+            if dropped:
+                res.trace[-1]["ignored_default_mismatches"] = [x.field for x in dropped]
+                res.discrepancies = [x for x in v.discrepancies if x not in dropped]
             if ambiguous:
                 listed = "\n".join(f"- {x.field}: {x.detail}" for x in ambiguous)
                 c = clarify(f"\n<verifier_found_ambiguities>\n{listed}\n</verifier_found_ambiguities>")

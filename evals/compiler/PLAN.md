@@ -14,9 +14,12 @@ and does the verifier agent help?
   file's hash. The file is frozen once the first full run starts. Fixing a wrong gold
   later is allowed only as a new version of the file, with the old run re-scored and
   both versions reported.
-- **Provider and model:** one per run, recorded in the report. The planned run is
-  OpenAI (`ASOF_LLM_PROVIDER=openai`, `ASOF_OPENAI_MODEL` as chosen by the human,
-  effort `high`). Prompts are the T14 prompts, unchanged.
+- **Provider and model:** one per run, recorded in the report. The provider is the
+  human's choice at run time.
+- **Compiler version:** the T14 compiler plus one change made before any eval run
+  (2026-12-07). Verifier findings carry `about` (`spec_adds` / `spec_differs`), and
+  `spec_adds` findings on fields still at their default are dropped by code. This was
+  found in a single live smoke test on a p01-like text, not by running the eval set.
 - **Conditions:** every case is compiled with the verifier on and with it off
   (`verify=False`). Everything else is the same (`max_drafts=3`, clarifier on).
 - **Ambiguous cases:** compiled once with no clarifications (scored for
